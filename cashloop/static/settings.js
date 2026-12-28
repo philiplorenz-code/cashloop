@@ -75,7 +75,7 @@ function profile() {
     grid(
       stack(
         c.cockpit ? block(
-          `<h3>Tagescockpit</h3><p class="hint">Lesefreigabe für Vermögensänderung und Anzahl heutiger Ausgänge.</p>
+          `<h3>Tagescockpit</h3><p class="hint">Lesefreigabe für Tageszahlen und je nach Freigabe auch Vermögensverlauf, Artikelhonorare und regelmäßige Ausgaben.</p>
           ${actions(B("cockpit-revoke", "Tagescockpit trennen", "link"))}`,
         ) : "",
         c.mcpURL ? block(

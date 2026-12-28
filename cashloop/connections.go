@@ -83,10 +83,10 @@ func (r *request) status(q queryer) (object, error) {
 	e = q.QueryRow(`select exists(select 1 from integrations where uid=? and key='paper'),
  exists(select 1 from integrations where uid=0 and key='smtp'),
  exists(select 1 from integrations where uid=? and key='ai'),
- exists(select 1 from mcp_tokens where uid=? and scope!=? and refresh_expires>unixepoch()),
- exists(select 1 from mcp_tokens where uid=? and scope=? and refresh_expires>unixepoch()),
+ exists(select 1 from mcp_tokens where uid=? and scope not in (?,?) and refresh_expires>unixepoch()),
+ exists(select 1 from mcp_tokens where uid=? and scope in (?,?) and refresh_expires>unixepoch()),
  (select json_group_array(json_object('period',period,'status',status)) from
- (select period,status from delivery where uid=? order by rowid desc limit 4))`, r.uid, r.uid, r.uid, cockpitRead, r.uid, cockpitRead, r.uid).Scan(&paper, &smtp, &ai, &mcp, &cockpit, &deliveries)
+ (select period,status from delivery where uid=? order by rowid desc limit 4))`, r.uid, r.uid, r.uid, cockpitRead, cockpitInsights, r.uid, cockpitRead, cockpitInsights, r.uid).Scan(&paper, &smtp, &ai, &mcp, &cockpit, &deliveries)
 	return object{"paper": paper, "paperHost": host.URL, "smtp": smtp, "verified": address.Address, "ai": ai, "local": r.local(), "deliveries": json.RawMessage(deliveries), "mcp": mcp, "cockpit": cockpit, "mcpURL": r.mcpURL()}, e
 }
 

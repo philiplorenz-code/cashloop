@@ -116,6 +116,30 @@ func TestBriefingGrant(t *testing.T) {
 	if len(summary) != 4 || summary["veraenderung_cent"] != float64(300) || summary["ausgaenge"] != float64(1) {
 		t.Fatalf("bad aggregate %v", summary)
 	}
+	refresh.Set("scope", cockpitInsights)
+	refresh.Set("refresh_token", rotated["refresh_token"].(string))
+	send("POST", "/mcp/oauth/token", form, refresh.Encode(), "", 400)
+	q.Set("scope", cockpitInsights)
+	fullPath := "/mcp/oauth/authorize?" + q.Encode()
+	if !strings.Contains(send("GET", fullPath, "", "", "", 200).Body.String(), "Artikelhonorare") {
+		t.Fatal("missing extended consent")
+	}
+	fullRedirect, _ := send("POST", fullPath, form, "decision=allow", "", 303).Result().Location()
+	grant.Set("code", fullRedirect.Query().Get("code"))
+	more := parse(send("POST", "/mcp/oauth/token", form, grant.Encode(), "", 200))
+	access = more["access_token"].(string)
+	run(booking, 1, "fee", today(), 1500, 0)
+	run("update bookings set category='Artikelhonorar',amount=23400 where id='fee'")
+	run(booking, 1, "prior2", month.AddDate(0, -2, 0).Format(time.DateOnly), 100, 0)
+	run(booking, 1, "prior3", month.AddDate(0, -3, 0).Format(time.DateOnly), 100, 0)
+	run("update bookings set amount=-700 where id in ('prior2','prior3')")
+	moreData := call("tagescockpit")["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if moreData["honorar_cent"] != float64(23400) || moreData["guenstiger_cent"] != float64(200) || len(moreData["verlauf"].([]any)) != 6 {
+		t.Fatal("wrong extended report", moreData)
+	}
+	if call("konten")["error"] == nil {
+		t.Fatal("expanded beyond briefing")
+	}
 	run("delete from bookings where day=?", today())
 	if call("tagescockpit")["result"].(map[string]any)["structuredContent"].(map[string]any)["veraenderung_cent"] != nil {
 		t.Fatal("stale comparison")
