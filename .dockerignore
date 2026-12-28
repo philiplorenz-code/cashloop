@@ -1,0 +1,10 @@
+*
+!cashloop/
+!cashloop/go.mod
+!cashloop/go.sum
+!cashloop/*.go
+!cashloop/schema.sql
+!cashloop/banks.tsv
+!cashloop/static/
+!cashloop/static/**
+**/*_test.go

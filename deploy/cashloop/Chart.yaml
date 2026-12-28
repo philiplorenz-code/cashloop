@@ -1,0 +1,5 @@
+apiVersion: v2
+name: cashloop
+version: 0.1.0
+type: application
+description: Private Cashloop-Installation mit einem persistenten Datenverzeichnis

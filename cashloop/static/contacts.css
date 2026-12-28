@@ -1,0 +1,129 @@
+.contact-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 30%) auto;
+  align-items: end;
+  gap: 12px;
+}
+.contact-tools > :last-child:nth-child(2) {
+  grid-column: span 2;
+}
+.contact-count {
+  color: var(--hint);
+  font-size: 13px;
+  margin: 20px 0 8px;
+}
+.contact-entry,
+.contact-payment {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) minmax(0, auto) 12px;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  border-radius: 0;
+}
+.contact-entry:hover {
+  background: var(--subtle);
+  box-shadow: none;
+  filter: none;
+}
+.contact-entry > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contact-chevron {
+  width: 7px;
+  height: 7px;
+  border: solid var(--hint);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  justify-self: center;
+}
+.contact-entry small,
+.contact-payment small,
+.contact-payment a {
+  display: block;
+  margin-top: 3px;
+  font-weight: 450;
+}
+.contact-entry strong,
+.contact-payment strong {
+  font-weight: 650;
+}
+.contact-initial {
+  background: var(--accent-soft);
+  color: var(--accent);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 650;
+}
+.contact-right {
+  text-align: right;
+}
+.contact-payment {
+  grid-template-columns: minmax(0, 1fr) minmax(135px, 28%);
+  align-items: start;
+}
+.contact-payment p {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.contact-payment .link {
+  display: block;
+  margin-left: auto;
+}
+.contact-payment a {
+  color: var(--accent);
+}
+.contact-alias {
+  margin-top: 12px;
+}
+.contact-alias summary {
+  color: var(--accent);
+  font-weight: 550;
+}
+.contact-alias .contact-tools {
+  margin-top: 10px;
+}
+.contact-picker {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.contact-picker > :last-child:nth-child(2) {
+  grid-column: auto;
+}
+@media (max-width: 650px) {
+  .contact-tools,
+  .contact-payment {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .contact-tools > :last-child:nth-child(2) {
+    grid-column: auto;
+  }
+  .contact-entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) 10px;
+    gap: 6px;
+  }
+  .contact-initial {
+    display: none;
+  }
+  .contact-payment .contact-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    align-items: center;
+    text-align: left;
+  }
+  .contact-payment .link {
+    margin: 0;
+  }
+}

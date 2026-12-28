@@ -1,0 +1,2488 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1,viewport-fit=cover"
+  />
+  <title>Cashloop · Interaktiver Entwurf</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #212139;
+      --violet: #6043d6;
+      --lav: #eeeaff;
+      --line: #dedee8;
+      --hint: #67677b;
+      --green: #107051;
+      --lime: #d8ff72;
+    }
+    body {
+      margin: 0;
+      font: 14px/1.45
+        var(
+          --font-sans,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif
+        );
+      color: var(--ink);
+    }
+    main {
+      max-width: 1020px;
+      margin: auto;
+      color: var(--ink);
+      font: 14px/1.45
+        var(
+          --font-sans,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif
+        );
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 13px;
+      background: white;
+      font-weight: 550;
+      min-width: 0;
+    }
+    button:hover {
+      filter: brightness(0.96);
+      box-shadow: 0 2px 6px #1917370c;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #977bff;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button svg {
+      vertical-align: -3px;
+      margin-right: 5px;
+    }
+    button,
+    input,
+    select {
+      min-height: 40px;
+    }
+    section,
+    header,
+    footer,
+    .panel {
+      background: #fff;
+      border-radius: 19px;
+      padding: 19px;
+    }
+    header,
+    footer {
+      padding: 14px 6px;
+    }
+    header,
+    .row,
+    .spread,
+    nav,
+    .pillset {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .spread,
+    header,
+    footer {
+      justify-content: space-between;
+    }
+    footer {
+      display: flex;
+      color: var(--hint);
+      font-size: 12px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    nav,
+    .pillset {
+      background: #f3f3f8;
+      border-radius: 13px;
+      padding: 4px;
+      gap: 2px;
+    }
+    nav button,
+    .pillset button,
+    .bare,
+    .link {
+      border: none;
+      background: none;
+      min-height: 33px;
+      padding: 7px 12px;
+      color: var(--hint);
+      font-size: 13px;
+    }
+    nav button.active,
+    .pillset button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 5px #20204216;
+      border-radius: 9px;
+    }
+    .logo {
+      font-size: 21px;
+      font-weight: 750;
+      letter-spacing: -0.9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .logo svg {
+      width: 37px;
+    }
+    .avatar {
+      border-radius: 50%;
+      background: var(--lav);
+      color: var(--violet);
+      border: 0;
+      width: 39px;
+      padding: 0;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2,
+    h3 {
+      font-weight: 680;
+      letter-spacing: -0.04em;
+      line-height: 1.13;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+    }
+    h2 {
+      font-size: 24px;
+    }
+    h3 {
+      font-size: 18px;
+    }
+    small,
+    .hint {
+      font-size: 12px;
+      color: var(--hint);
+      line-height: 1.5;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    .primary {
+      border: 0;
+      background: var(--ink);
+      color: white;
+    }
+    .link {
+      color: var(--violet);
+      padding: 4px 0;
+    }
+    .tools {
+      flex-wrap: wrap;
+      padding: 16px 3px 14px;
+      gap: 12px;
+      background: white;
+      border-radius: 16px;
+    }
+    .tools .row {
+      flex-wrap: wrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+    }
+    .stack {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
+    .card {
+      border: 1px solid var(--line);
+      min-width: 0;
+      position: relative;
+    }
+    .metric {
+      font-size: clamp(26px, 4.7vw, 39px);
+      line-height: 1.12;
+      font-weight: 680;
+      letter-spacing: -1.6px;
+      margin: 6px 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .positive {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .label {
+      font-size: 13px;
+      font-weight: 580;
+      color: var(--hint);
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--lav);
+      color: #583db6;
+      border-radius: 8px;
+      padding: 5px 9px;
+    }
+    .chart {
+      width: 100%;
+      height: 130px;
+      display: block;
+      margin: 10px 0 3px;
+      overflow: visible;
+    }
+    .hero {
+      background: #262042;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border: 0;
+    }
+    .hero h2 {
+      font-size: clamp(26px, 4.5vw, 36px);
+      max-width: 78%;
+      margin: 12px 0 20px;
+      letter-spacing: -1.4px;
+    }
+    .art {
+      position: absolute;
+      width: 69%;
+      right: -26%;
+      bottom: -18%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .lime {
+      background: var(--lime);
+      border: 0;
+      color: #252140;
+    }
+    .hero .eyebrow {
+      color: var(--lime);
+    }
+    .mini {
+      background: #edeaff;
+      border: none;
+    }
+    .note {
+      background: #f1f8e6;
+      border: none;
+    }
+    .gap {
+      margin-top: 12px;
+    }
+    .chip {
+      padding: 7px 11px;
+      background: #f2efff;
+      color: #5639b0;
+      border: none;
+      font-size: 13px;
+      min-height: 32px;
+      text-align: left;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    .item {
+      border-bottom: 1px solid #ecebf2;
+      padding: 12px 0;
+      gap: 12px;
+    }
+    .item:last-child {
+      border: 0;
+    }
+    .item b {
+      white-space: nowrap;
+    }
+    .form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      font-weight: 600;
+      font-size: 13px;
+      min-width: 0;
+    }
+    select,
+    input {
+      width: 100%;
+      font-weight: 450;
+    }
+    .tools select {
+      width: auto;
+      font-weight: 550;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      margin-top: 10px;
+    }
+    .panel h2,
+    .panel h1 {
+      margin-bottom: 6px;
+    }
+    .group {
+      margin: 18px 0;
+    }
+    .result {
+      padding: 16px;
+      background: #f4f3fc;
+      border-radius: 14px;
+      margin: 16px 0;
+    }
+    .ask {
+      margin-top: 18px;
+      display: flex;
+      gap: 8px;
+    }
+    .ask input {
+      cursor: text;
+    }
+    .question {
+      border-radius: 15px 15px 3px 15px;
+      max-width: 90%;
+      width: max-content;
+      margin: 16px 0 10px auto;
+      background: #403283;
+      color: white;
+      padding: 13px 15px;
+    }
+    .story {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      min-height: 440px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      touch-action: pan-y;
+    }
+    .story .art {
+      width: min(62%, 480px);
+      right: -15%;
+      bottom: 4%;
+    }
+    .story h2 {
+      font-size: clamp(40px, 7vw, 70px);
+      letter-spacing: -0.065em;
+      max-width: 63%;
+      margin: 14px 0;
+    }
+    .story p {
+      max-width: 51%;
+      font-weight: 520;
+      font-size: 17px;
+    }
+    .story .copy {
+      animation: appear 0.32s ease-out;
+    }
+    .track {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 16px;
+    }
+    .track i {
+      height: 4px;
+      border-radius: 3px;
+      background: currentColor;
+      opacity: 0.22;
+      flex: 1;
+    }
+    .track .on {
+      opacity: 1;
+    }
+    .story button {
+      color: var(--ink);
+      border: 0;
+    }
+    .bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .story .bare {
+      color: inherit;
+    }
+    .mail {
+      background: #f1f0f7;
+      padding: 18px;
+      border-radius: 16px;
+    }
+    .mail table {
+      width: 100%;
+      max-width: 490px;
+      margin: auto;
+      border-spacing: 0;
+      border-radius: 15px;
+      overflow: hidden;
+      background: white;
+      color: var(--ink);
+    }
+    .mail td {
+      padding: 22px;
+    }
+    .mail p {
+      margin: 10px 0;
+    }
+    .chartlabels {
+      font-size: 11px;
+      color: var(--hint);
+    }
+    .cost {
+      color: #5943bf;
+    }
+    @keyframes appear {
+      from {
+        transform: translateY(12px);
+        opacity: 0.2;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+      }
+    }
+    @media (min-width: 1040px) {
+      header {
+        margin-top: 18px;
+      }
+      .grid {
+        grid-template-columns: 1.6fr 1fr;
+      }
+      .chart {
+        height: 164px;
+      }
+      section {
+        padding: 24px;
+      }
+      .hero .art {
+        right: -19%;
+      }
+    }
+    @media (max-width: 620px) {
+      header {
+        flex-wrap: wrap;
+      }
+      nav {
+        width: 100%;
+        order: 3;
+      }
+      nav button {
+        flex: 1;
+      }
+      .grid,
+      .form {
+        grid-template-columns: 1fr;
+      }
+      .tools,
+      .tools .row {
+        gap: 7px;
+      }
+      .tools button,
+      .tools select {
+        font-size: 13px;
+        padding: 9px;
+      }
+      .tools .row {
+        width: 100%;
+      }
+      .tools select {
+        flex: 1;
+      }
+      section,
+      .panel {
+        padding: 15px;
+      }
+      .hero h2 {
+        max-width: 70%;
+      }
+      .hero .art {
+        width: 60%;
+        right: -13%;
+        bottom: -24%;
+      }
+      .story {
+        padding: 18px;
+        min-height: 465px;
+      }
+      .story p {
+        font-size: 16px;
+        max-width: 96%;
+      }
+      .story h2 {
+        max-width: 100%;
+        font-size: clamp(34px, 10vw, 43px);
+      }
+      .story .art {
+        width: 48%;
+        bottom: 11%;
+        right: -10%;
+      }
+      .story .copy {
+        padding-bottom: 104px;
+      }
+      .mail {
+        padding: 8px;
+      }
+      .mail td {
+        padding: 15px;
+      }
+      .chart {
+        height: 115px;
+      }
+      .metric {
+        font-size: 32px;
+      }
+      .pillset button {
+        padding: 7px 9px;
+      }
+      .compact {
+        font-size: 12px;
+      }
+    }
+
+    /* Sekundäre Ansichten und Steuerelemente */
+    main {
+      padding-bottom: env(safe-area-inset-bottom);
+      font-variant-numeric: tabular-nums;
+    }
+    main * {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    button {
+      transition: background 0.15s;
+    }
+    header {
+      margin: 0;
+      padding: 16px 4px 11px;
+    }
+    .sub {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 5px 0;
+      background: #fff;
+      border-block: 1px solid var(--line);
+    }
+    .sub button {
+      flex: 1;
+      background: none;
+      color: var(--hint);
+      border: 0;
+      padding: 8px 4px;
+      font-size: 13px;
+      min-height: 36px;
+    }
+    .sub button.active,
+    .sub button:hover {
+      background: #f2efff;
+      color: #5d42bf;
+    }
+    .sub button:last-child {
+      color: #6342c9;
+    }
+    .tools {
+      padding-bottom: 6px;
+    }
+    .item b,
+    .metric,
+    .positive {
+      white-space: normal;
+    }
+    .grid {
+      align-items: stretch;
+    }
+    .stack {
+      align-content: stretch;
+      grid-template-rows: auto;
+    }
+    .stack > section {
+      min-width: 0;
+    }
+    .widgets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .widgets:empty {
+      display: none;
+    }
+    .wide {
+      grid-column: 1/-1;
+    }
+    input:not([type="checkbox"]) {
+      cursor: text;
+    }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-height: 0;
+      accent-color: var(--violet);
+    }
+    .bar {
+      margin: 16px 0 6px;
+    }
+    .rail {
+      margin-top: 5px;
+      background: #eeedf6;
+      height: 10px;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .rail i {
+      border-radius: 20px;
+      display: block;
+      height: 100%;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--violet);
+      font-weight: 550;
+    }
+    .notice {
+      background: #ecf8db;
+      color: #285342;
+      padding: 10px 15px;
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+    .paper {
+      background: #edecf3;
+      display: grid;
+      align-content: center;
+    }
+    .ticket,
+    .slip {
+      font-family: ui-monospace, Menlo, monospace;
+      text-align: center;
+      background: white;
+      padding: 22px 12px;
+      box-shadow: 0 12px 20px #2725330c;
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 98%,
+        90% 100%,
+        80% 98%,
+        70% 100%,
+        60% 98%,
+        50% 100%,
+        40% 98%,
+        30% 100%,
+        20% 98%,
+        10% 100%,
+        0 98%
+      );
+    }
+    .ticket hr {
+      border: 0;
+      border-bottom: 1px dashed #ababbb;
+    }
+    .receiptline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      width: 100%;
+      margin: 6px 0;
+      gap: 12px;
+      padding: 12px;
+      border-color: #eeeeef;
+    }
+    .picked {
+      background: #f0edff;
+      color: #4a349e;
+      border-color: #bcaeff;
+    }
+    .barcode {
+      width: 128px;
+      height: 28px;
+      background: repeating-linear-gradient(
+        90deg,
+        #181929 0 1px,
+        white 1px 3px,
+        #181929 3px 6px,
+        white 6px 8px,
+        #181929 8px 10px,
+        white 10px 11px
+      );
+      margin: 18px auto 6px;
+    }
+    .phone {
+      width: min(324px, 100%);
+      margin: auto;
+      box-shadow: inset 0 0 0 6px #211d31;
+      background: linear-gradient(170deg, #c8c0fd, #f0eefa);
+      border-radius: 40px;
+      padding: 18px 14px 14px;
+    }
+    .phone > .spread {
+      padding: 0 14px;
+      font-size: 12px;
+    }
+    .phone i {
+      width: 83px;
+      height: 22px;
+      border-radius: 18px;
+      background: #201e31;
+    }
+    .screen {
+      height: 250px;
+      display: grid;
+      place-items: center;
+    }
+    .slip {
+      transform: rotate(-6deg);
+      font-size: 12px;
+      line-height: 2;
+    }
+    .xls {
+      background: #147256;
+      color: #fff;
+      padding: 56px 26px;
+      border-radius: 15px;
+      font-size: 26px;
+      font-weight: bold;
+    }
+    .sheet {
+      background: #ffffffeb;
+      border-radius: 23px;
+      padding: 8px 16px 24px;
+    }
+    .handle {
+      margin: 0 auto 16px;
+      width: 40px;
+      height: 4px;
+      background: #d4d4de;
+      border-radius: 8px;
+    }
+    .appicon {
+      border: 0;
+      margin-top: 8px;
+    }
+    .signin {
+      max-width: 460px;
+      margin: 25px auto;
+    }
+    @media (max-width: 620px) {
+      header {
+        gap: 9px;
+      }
+      .sub {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .sub button {
+        font-size: 13px;
+      }
+      .widgets {
+        grid-template-columns: 1fr;
+      }
+      .stack {
+        gap: 9px;
+      }
+      .grid {
+        gap: 9px;
+      }
+      nav button,
+      .sub button {
+        min-height: 39px;
+      }
+      .form {
+        gap: 10px;
+      }
+      input,
+      select {
+        font-size: 16px;
+      }
+    }
+
+    .ask input {
+      flex: 1;
+    }
+    .ask button {
+      flex: none;
+    }
+    main > .row,
+    main > .hint {
+      background: #fff;
+      border-radius: 12px;
+      padding: 4px 8px;
+    }
+    main > .tools {
+      padding: 14px 8px;
+    }
+    .sub {
+      border-radius: 12px;
+      margin: 6px 0;
+    }
+    @media (min-width: 370px) and (max-width: 620px) {
+      .compactform {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+      }
+      .compactform select {
+        padding-inline: 6px;
+        font-size: 14px;
+      }
+    }
+    header {
+      border-radius: 18px 18px 0 0;
+      padding-inline: 10px;
+    }
+    .sub {
+      border-radius: 0 0 18px 18px;
+      margin: 0 0 10px;
+      border-bottom: none;
+    }
+    footer {
+      margin-top: 10px;
+    }
+    @media (min-width: 621px) {
+      .compactform {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+  <body>
+    <main id="app"></main>
+    <script>
+      const app = document.querySelector("#app");
+      const paths = {
+        filter: "M3 5h18M6 12h12M9 19h6",
+        add: "M5 12h14M12 5v14",
+        star: "M12 2l2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z",
+        mail: "M2 5h20v14H2zM2 6l10 7L22 6",
+      };
+      const icon = (k) =>
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        paths[k] +
+        '"/></svg>';
+      const logo =
+        '<span class="logo"><svg viewBox="0 0 42 32" fill="none" stroke-width="6"><ellipse cx="15" cy="16" rx="10" ry="13" transform="rotate(38 15 16)" stroke="#6244d6"/><ellipse cx="27" cy="16" rx="10" ry="13" transform="rotate(38 27 16)" stroke="#a593ff"/></svg>cashloop</span>';
+      const escapeText = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      const btn = (a, t, c = "") =>
+        '<button type="button" class="' +
+        c +
+        '" data-go="' +
+        a +
+        '">' +
+        t +
+        "</button>";
+      const eur = (n) =>
+        n.toLocaleString("de-DE", {
+          minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+          maximumFractionDigits: 2,
+        }) + " €";
+      const pct = (n) =>
+        n.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %";
+      const art = (col = "#c6b7ff", offset = 0) =>
+        '<svg class="art" aria-hidden="true" viewBox="-156 -156 312 312">' +
+        Array.from(
+          { length: 42 },
+          (_, i) =>
+            '<ellipse cx="' +
+            (29 + offset) +
+            '" cy="0" rx="104" ry="' +
+            (43 + offset) +
+            '" fill="none" stroke="' +
+            col +
+            '" stroke-width="2.1" transform="rotate(' +
+            i * 8.571 +
+            ')"/>',
+        ).join("") +
+        "</svg>";
+      const months = "Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez".split(
+        " ",
+      );
+      const data = [
+        [
+          "Gehalt",
+          "Privat",
+          "Einnahme",
+          "Einkommen",
+          [
+            2600, 2600, 2600, 2600, 2600, 2600, 2700, 2700, 2700, 2700, 2700,
+            2700,
+          ],
+        ],
+        [
+          "Studio Nord",
+          "Kunde",
+          "Einnahme",
+          "Projekte",
+          [800, 600, 0, 700, 400, 0, 500, 700, 0, 600, 550, 850],
+        ],
+        [
+          "Kontur",
+          "Kunde",
+          "Einnahme",
+          "Projekte",
+          [0, 0, 800, 400, 0, 750, 250, 0, 600, 0, 400, 450],
+        ],
+        [
+          "Papierwerk",
+          "Lieferant",
+          "Ausgabe",
+          "Büro",
+          [80, 72, 65, 58, 92, 70, 100, 65, 70, 75, 60, 95],
+        ],
+        [
+          "Cloudhaus",
+          "Lieferant",
+          "Ausgabe",
+          "Software",
+          [44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 56],
+        ],
+        [
+          "Markthalle",
+          "Privat",
+          "Ausgabe",
+          "Einkauf",
+          [358, 310, 320, 330, 331, 380, 325, 339, 370, 381, 420, 468],
+        ],
+        ["Wohnen", "Privat", "Ausgabe", "Miete", Array(12).fill(1190)],
+        [
+          "Alltag",
+          "Privat",
+          "Ausgabe",
+          "Sonstiges",
+          [630, 570, 816, 767, 596, 780, 990, 680, 510, 865, 590, 691],
+        ],
+      ];
+
+      // Gemeinsame Demo-Daten und Abfragen. Kein Netzwerk und keine echten Zugangsdaten.
+      const year = "Jahr 2025",
+        quarter = "4. Quartal 2025",
+        monthNames = ["Dezember 2025", "November 2025"],
+        times = [...monthNames, quarter, year];
+      const empty = {
+        time: times[0],
+        role: "Alle",
+        party: "Alle",
+        type: "Alle",
+        scope: "Alle",
+        category: "Alle",
+        account: "Alle",
+        code: "Alle",
+        min: "",
+        group: "Kategorie",
+        measure: "Automatisch",
+      };
+      const sum = (a) => a.reduce((s, n) => s + n, 0),
+        money = (n) => Math.round(n * 100) / 100;
+      const names = ["Alex", "Robin"];
+      const exampleWishes = [
+        { name: "Kamera", price: 1650, fee: 15, due: 3 },
+        { name: "Reise", price: 2800, fee: 0, due: 6 },
+      ];
+      function fresh(i) {
+        return {
+          widgets: [],
+          hidden: [],
+          codes: i ? ["Grün", "", ""] : ["Blau", "", ""],
+          confirmed: false,
+          rate: 30,
+          held: 200,
+          buffer: 1200,
+          wishes: structuredClone(exampleWishes),
+          connections: {},
+          joined: false,
+          mail: {
+            monthly: false,
+            annual: false,
+            amounts: false,
+            clock: "08:00",
+          },
+          linked: [true, false, true],
+          imports: [],
+          checked: false,
+        };
+      }
+      const users = names.map((_, i) => fresh(i));
+      let who = 0,
+        u = users[0],
+        page = "home",
+        previous = "home",
+        query = { ...empty },
+        draft,
+        chatQuery,
+        message = "",
+        notice = "",
+        slide = 0,
+        annual = false,
+        details = false,
+        edit = -1,
+        organize = false,
+        mode = "Grafik",
+        product = 0,
+        doc = 0,
+        docType = "Alle",
+        wish = -1,
+        cautious = false,
+        share = "Kurzbefehl",
+        payload = "Bonfoto",
+        connected = "",
+        toast = "";
+      const items = [
+        {
+          label: "Haferdrink",
+          raw: "HAFER 1L",
+          unit: "l",
+          old: [4, 3],
+          now: [6, 3.5],
+        },
+        {
+          label: "Kaffee",
+          raw: "KAFFEE 500G",
+          unit: "Packung",
+          old: [2, 7],
+          now: [2, 8],
+        },
+        {
+          label: "Brot",
+          raw: "BROT 750G",
+          unit: "Laib",
+          old: [2, 3],
+          now: [2, 3],
+        },
+      ];
+      const cost = ([qty, price]) => money(qty * price);
+      const receiptTotal = sum(items.map((i) => cost(i.now)));
+      const monthIndices = (time) =>
+        time === year
+          ? months.map((_, i) => i)
+          : time === quarter
+            ? [9, 10, 11]
+            : [time === times[1] ? 10 : 11];
+      function combine(q, m) {
+        const indices = m == null ? monthIndices(q.time) : [m];
+        return indices.flatMap((idx) =>
+          data.flatMap(([p, r, t, c, v]) => {
+            const business = r !== "Privat",
+              scope = business ? "Gewerbe" : "Privat",
+              account = business ? "Geschäftskonto" : "Girokonto";
+            const match = (key, value) => q[key] === "Alle" || q[key] === value;
+            if (
+              !match("role", r) ||
+              !match("type", t) ||
+              !match("party", p) ||
+              !match("category", c) ||
+              !match("scope", scope) ||
+              !match("account", account)
+            )
+              return [];
+            let n = v[idx] + (p === "Gehalt" ? who * 250 : 0);
+            if (q.code !== "Alle") {
+              if (p !== "Markthalle" || idx < 10) return [];
+              n = sum(
+                items.map((item, k) =>
+                  u.codes[k] === q.code
+                    ? cost(idx === 11 ? item.now : item.old)
+                    : 0,
+                ),
+              );
+            }
+            return n && n >= Number(q.min)
+              ? [{ p, r, t, c, n, idx, scope, account }]
+              : [];
+          }),
+        );
+      }
+      function totals(q, m) {
+        const rows = combine(q, m);
+        const value = (t) => sum(rows.filter((x) => x.t === t).map((x) => x.n));
+        const inc = value("Einnahme"),
+          out = value("Ausgabe"),
+          net = money(inc - out);
+        const metric =
+          q.measure === "Automatisch"
+            ? inc && out
+              ? "Überschuss"
+              : inc
+                ? "Einnahmen"
+                : "Ausgaben"
+            : q.measure;
+        const amount =
+          metric === "Überschuss" ? net : metric === "Einnahmen" ? inc : out;
+        return {
+          rows,
+          inc,
+          out,
+          net,
+          rate: inc ? pct((net / inc) * 100) : "–",
+          metric,
+          amount,
+        };
+      }
+      const esc = escapeText,
+        B = btn;
+      const short = (q) =>
+        [
+          q.scope,
+          q.account,
+          q.role,
+          q.party,
+          q.category,
+          q.type,
+          q.code,
+          q.min ? "ab " + eur(+q.min) : "",
+        ]
+          .filter((x) => x && x !== "Alle")
+          .join(" · ");
+      const title = (q) => esc(short(q) || "Alle Buchungen");
+      function groupValues(q) {
+        const t = totals(q),
+          groups = new Map();
+        for (const x of t.rows) {
+          const key = {
+            Monat: months[x.idx],
+            Kategorie: x.c,
+            Gegenpartei: x.p,
+            Konto: x.account,
+          }[q.group];
+          if (
+            (t.metric === "Einnahmen" && x.t === "Ausgabe") ||
+            (t.metric === "Ausgaben" && x.t === "Einnahme")
+          )
+            continue;
+          groups.set(
+            key,
+            (groups.get(key) || 0) +
+              (x.t === "Ausgabe" && t.metric === "Überschuss" ? -x.n : x.n),
+          );
+        }
+        return [...groups];
+      }
+      const options = (id, list, value, label = id) =>
+        `<select aria-label="${label}" data-key="${id}">${list.map((v) => `<option ${v === value ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
+      const periods = (q) => options("time", times, q.time, "Zeitraum");
+      const field = (label, content) => `<label>${label}${content}</label>`;
+      const control = (key, label, values, d = draft) =>
+        field(label, options(key, values, d[key], label));
+      const numeric = (id, label, v, max = 1000000, step = 1, min = 0) =>
+        field(
+          label,
+          `<input type="number" inputmode="decimal" id="${id}" required min="${min}" max="${max}" step="${step}" value="${v}">`,
+        );
+      const input = (id, label, v) =>
+        field(
+          label,
+          `<input id="${id}" required maxlength="32" pattern=".*\\S.*" value="${esc(v)}" autocomplete="off">`,
+        );
+      const block = (content, cls = "") =>
+        `<section class="card ${cls}">${content}</section>`;
+      const actions = (...a) => `<div class="row wrap gap">${a.join("")}</div>`;
+      const pair = (a, b) =>
+        `<div class="spread item"><div>${a}</div><b>${b}</b></div>`;
+      const kpi = (title, v, sub = "") =>
+        `<div class="label">${title}</div><div class="metric">${v}</div><small>${sub}</small>`;
+      const badge = (t) => `<span class="badge">${t}</span>`;
+      const noted = (t) => `<p class="hint gap">${t}</p>`;
+      const head = (text, buttons = "") =>
+        `<div class="spread tools"><h1>${text}</h1>${buttons}</div>`;
+      const grid = (a, b) => `<div class="grid gap">${a}${b}</div>`;
+      const stack = (...a) => `<div class="stack">${a.join("")}</div>`;
+      const save = (t) => `<button type="submit" class="primary">${t}</button>`;
+      const result = (q) => {
+        const t = totals(q);
+        return `<div class="result">${kpi(title(q) + " · " + q.time, t.rows.length ? eur(t.amount) : "–", t.rows.length ? t.metric + " · " + t.rows.length + " Positionen" : "Keine passenden Buchungen")}</div>`;
+      };
+      function rows(q) {
+        return (
+          totals(q)
+            .rows.slice()
+            .reverse()
+            .map(({ p, t, r, n, idx }) =>
+              pair(
+                `<strong>${p}</strong><br><small>${months[idx]} · ${r}</small>` +
+                  (p === "Markthalle" && idx === 11
+                    ? " " + B("receipt", "Bon ↗", "link")
+                    : ""),
+                `<span class="${t === "Einnahme" ? "positive" : ""}">${t === "Einnahme" ? "+ " : "− "}${eur(n)}</span>`,
+              ),
+            )
+            .join("") || noted("Für diese Filter liegen keine Buchungen vor.")
+        );
+      }
+      function bars(values) {
+        const max = Math.max(1, ...values.map((v) => Math.abs(v[1])));
+        return (
+          values
+            .map(
+              ([l, n]) =>
+                `<div class="bar"><div class="spread"><span>${esc(l)}</span><strong>${eur(n)}</strong></div><div class="rail"><i style="width:${(Math.abs(n) * 100) / max}%;background:${n < 0 ? "#d77b56" : "#8063eb"}"></i></div></div>`,
+            )
+            .join("") || noted("Keine passenden Werte")
+        );
+      }
+      function trend(values, labels, caption, compare = null) {
+        const all = values.concat(compare || []),
+          low = Math.min(...all),
+          span = Math.max(...all) - low || 1;
+        function path(v, alt) {
+          const pts = v.map((n, i) => [
+            (i * 360) / (v.length - 1),
+            115 - ((n - low) * 100) / span,
+          ]);
+          const d = "M" + pts.map((p) => p.join(",")).join(" L");
+          return (
+            (alt ? "" : `<path d="${d}V132H0Z" fill="url(#fade)"/>`) +
+            `<path d="${d}" fill="none" stroke="${alt ? "#988dba" : "#6546de"}" stroke-width="${alt ? 2 : 3}" stroke-dasharray="${alt ? "5 5" : "none"}"/>` +
+            (alt
+              ? ""
+              : pts
+                  .map(
+                    ([x, y], i) =>
+                      `<circle cx="${x}" cy="${y}" r="${i === v.length - 1 ? 4 : 2.5}" fill="#6546de"><title>${labels[i]} · ${eur(v[i])}</title></circle>`,
+                  )
+                  .join(""))
+          );
+        }
+        return `<svg class="chart" role="img" aria-label="${caption}" viewBox="-5 0 370 135" preserveAspectRatio="none"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#ab9af6" stop-opacity=".55"/><stop offset="1" stop-color="#ab9af6" stop-opacity=".02"/></linearGradient></defs>${[15, 48, 81, 114].map((y) => `<path d="M0 ${y}h360" stroke="#dedce7" stroke-dasharray="3 4"/>`).join("")}${compare ? path(compare, true) : ""}${path(values, false)}</svg><div class="spread chartlabels">${labels.map((v, i) => (i === labels.length - 1 || (i % 3 === 0 && i < labels.length - 2) ? "<span>" + v + "</span>" : "")).join("")}</div>`;
+      }
+
+      // Startseite, Widget-Konfigurator und Abfrageformular
+      const tools = (t) =>
+        head(
+          t,
+          `<div class="row">${periods(query)}${B("filter", icon("filter") + "Filter")}${B("add", icon("add") + "Widget", "primary")}</div>`,
+        ) +
+        (short(query) || query.measure !== "Automatisch"
+          ? actions(
+              B("reset", title(query) + " · " + query.measure + "　×", "chip"),
+            )
+          : "");
+      function widget(q, i) {
+        const v = q.follow ? { ...q, time: query.time } : q,
+          t = totals(v);
+        return block(
+          `<div class="spread"><h3>${esc(q.name)}</h3>${B("editw:" + i, "Bearbeiten", "link")}</div>${kpi(t.metric, t.rows.length ? eur(t.amount) : "–", v.time + " · " + (q.follow ? "Folgt Zeitraum" : "Fixiert"))}${q.chart === "Balken" ? bars(groupValues(v)) : ""}${actions(B("load:" + i, "Ansehen ↗", "link"), i ? B("up:" + i, "Nach oben", "bare") : "", B("remove:" + i, "Entfernen", "bare"))}`,
+          q.size === "Breit" ? "wide" : "",
+        );
+      }
+      function home() {
+        const t = totals(query),
+          filtered = short(query) || query.measure !== "Automatisch";
+        const indices = months
+          .map((_, i) => i)
+          .slice(0, monthIndices(query.time).at(-1) + 1);
+        let bal = 33500;
+        const series = indices.map((i) => {
+          const m = totals(query, i);
+          bal += m.net;
+          return filtered
+            ? totals({ ...query, measure: t.metric }, i).amount
+            : bal;
+        });
+        const lead = block(
+          `<div class="spread"><span class="label">${filtered ? t.metric : "Nettovermögen"}</span>${B("analysis", "Details ↗", "link")}</div><div class="metric">${filtered ? (t.rows.length ? eur(t.amount) : "–") : eur(bal)}</div>${filtered ? noted(title(query)) : `<span class="positive">↗ +${eur(t.net)}</span> <small> · ${query.time}</small>`}${trend(series, months.slice(0, indices.length), "Verlauf seit Januar")}`,
+        );
+        const brief = block(
+          filtered
+            ? kpi("Auswahl", t.rows.length, "Positionen")
+            : kpi("Sparquote", t.rate, eur(t.net) + " Überschuss"),
+          "mini",
+        );
+        const status = block(
+          pair("Einnahmen", `<span class="positive">${eur(t.inc)}</span>`) +
+            pair("Ausgaben", eur(t.out)) +
+            B("chat", "Im Chat vertiefen →", "link gap"),
+        );
+        const replayCard = block(
+          art() +
+            '<div class="eyebrow">Cashloop Replay　✳</div><h2>Dein ' +
+            (query.time === year
+              ? "Jahr"
+              : query.time === quarter
+                ? "Dezember"
+                : query.time.split(" ")[0]) +
+            "<br>in Zahlen.</h2>" +
+            B("review", "Rückblick öffnen　→", "lime"),
+          "hero",
+        );
+        const nov = query.time === times[1];
+        const hint = block(
+          `<div class="eyebrow">✳　${u.checked ? "Geprüft" : "Spartipp"}</div><h3 class="gap">${nov ? "39 € mehr als im Oktober" : "12 € mehr pro Monat"}</h3><p class="gap">${nov ? "Markthalle ist von 381 auf 420 € gestiegen." : "Cloudhaus steigt im Dezember von 44 auf 56 €. Bei gleichem Preis sind das 144 € mehr im Jahr."}</p>${B(nov ? "shopping" : "cloud", "Ursache prüfen →", "link gap")}`,
+          "note",
+        );
+        const custom = `<div class="widgets">${u.widgets.map(widget).join("")}</div>`;
+        const extra = [
+          ["Rückblick", replayCard],
+          ["Hinweis", hint],
+        ].filter(([name]) => !u.hidden.includes(name));
+        return (
+          tools("Überblick") +
+          grid(lead, stack(brief, status)) +
+          custom +
+          (filtered
+            ? block("<h3>Treffer</h3>" + rows(query), "gap")
+            : `<div class="grid gap">${extra.map((x) => x[1]).join("")}</div>`) +
+          actions(
+            B("organize", organize ? "Fertig" : "Startseite anpassen", "link"),
+            ...(organize
+              ? ["Rückblick", "Hinweis"].map((n) =>
+                  B(
+                    "hide:" + n,
+                    n + (u.hidden.includes(n) ? " anzeigen" : " ausblenden"),
+                    "chip",
+                  ),
+                )
+              : []),
+          )
+        );
+      }
+      const metricOptions = [
+          "Automatisch",
+          "Einnahmen",
+          "Ausgaben",
+          "Überschuss",
+        ],
+        groupOptions = ["Kategorie", "Monat", "Gegenpartei", "Konto"];
+      let advanced = false;
+      function filters() {
+        const list = (index) => [
+          "Alle",
+          ...new Set(
+            data
+              .filter((x) => draft.role === "Alle" || x[1] === draft.role)
+              .map((x) => x[index]),
+          ),
+        ];
+        const codes = [
+          "Alle",
+          ...new Set([
+            ...u.codes.filter(Boolean),
+            ...(draft.code !== "Alle" ? [draft.code] : []),
+          ]),
+        ];
+        return (
+          head(
+            edit === -2 ? "Filter" : "Widget gestalten",
+            B("cancel", "Zurück", "bare"),
+          ) +
+          block(`<div class="form compactform">
+ ${field("Zeitraum", periods(draft))}${control("scope", "Bereich", ["Alle", "Privat", "Gewerbe"])}
+ ${control("role", "Rolle", ["Alle", "Kunde", "Lieferant", "Privat"])}${control("party", "Kunde, Lieferant oder Quelle", list(0))}
+ </div>
+ <details id="more" class="gap" ${advanced ? "open" : ""}><summary>Weitere Filter und Gruppierung</summary><div class="form gap">
+ ${control("category", "Kategorie", list(3))}${control("type", "Zahlungsart", ["Alle", "Einnahme", "Ausgabe"])}
+ ${control("account", "Konto", ["Alle", "Girokonto", "Geschäftskonto"])}${control("code", "Codewort", codes)}
+ ${field("Ab Betrag (€)", `<input type="number" data-key="min" value="${draft.min}" min="0" placeholder="0">`)}
+ ${control("group", "Gruppieren nach", groupOptions)}
+ ${control("measure", "Kennzahl", metricOptions)}</div></details>${result(draft)}${edit === -2 ? "" : `<div class="form compactform">${field("Widget-Titel", `<input maxlength="32" data-key="name" value="${esc(draft.name || "")}" placeholder="${title(draft)}">`)}${control("chart", "Ansicht", ["Balken", "Kennzahl"])}${control("size", "Breite", ["Halb", "Breit"])}${control("period", "Zeitbezug", ["Fixieren", "Startseite folgen"])}</div><div id="previewBars">${draft.chart === "Balken" ? bars(groupValues(draft)) : ""}</div>`}
+ ${actions(edit === -2 ? B("apply", "Anwenden", "primary") : "", B(edit === -2 ? "configure" : "save", edit >= 0 ? "Änderungen speichern" : "Als Widget speichern", edit === -2 ? "" : "primary"), B("chat", "Im Chat öffnen →", "link"), B("clear", "Zurücksetzen", "bare"))}`)
+        );
+      }
+      function configure(base, index = -1) {
+        advanced = false;
+        edit = index;
+        draft = { chart: "Balken", size: "Halb", period: "Fixieren", ...base };
+        if (page !== "filter") previous = page;
+        page = "filter";
+      }
+      function analysis() {
+        return (
+          tools("Analyse") +
+          block(
+            `<div class="spread wrap"><h2>${title(query)}</h2><div class="pillset">${["Grafik", "Buchungen"].map((s) => B("mode:" + s, s, mode === s ? "active" : "")).join("")}</div></div>${result(query)}${mode === "Buchungen" ? rows(query) : options("group", groupOptions, query.group, "Gruppierung") + bars(groupValues(query))}${actions(B("configure", "Als Widget speichern", "primary"), B("chat", "Im Chat öffnen"), B("filter", "Filter bearbeiten", "link"))}`,
+          )
+        );
+      }
+      const samples = [
+        "Alle Lieferanten im Dezember",
+        "Studio Nord im Jahr 2025",
+        "Nur November",
+        "Nur Büro",
+        "Nach Monat",
+        "Auf die Startseite",
+      ];
+      function chat() {
+        const q = chatQuery;
+        return (
+          head("Cashloop Chat", badge("Lokale Demo")) +
+          block(
+            `<p>Was möchtest du über deine Zahlen wissen?</p>${actions(...samples.map((v, i) => B("ask:" + i, v, "chip")), ...u.codes.map((v, i) => (v ? B("askcode:" + i, esc(v), "chip") : "")))}${message ? `<p class="question">${esc(message)}</p>` : ""}${notice ? '<p class="gap">' + notice + "</p>" : ""}${result(q)}${bars(groupValues(q))}${actions(B("edit", "Filter prüfen"), B("configure", "Als Widget speichern", "primary"), B("sources", "Quellen ansehen →", "link"))}<form class="ask" id="ask"><input aria-label="Frage" placeholder="z. B. Alle Kunden im Jahr 2025" autocomplete="off" required maxlength="200">${save("Fragen")}</form>${noted("Beispielsätze und Stichwörter · Keine KI-Verbindung. Bitte keine privaten Daten eingeben.")}`,
+          )
+        );
+      }
+      function ask(s) {
+        message = s;
+        let q = { ...chatQuery },
+          found = false;
+        const v = s.toLowerCase(),
+          party = data.find(([p]) => v.includes(p.toLowerCase())),
+          code = u.codes.find((c) => c && v.includes(c.toLowerCase()));
+        if (v.includes("jahr") || v.includes("2025")) {
+          q.time = year;
+          found = true;
+        }
+        if (/quartal/.test(v)) {
+          q.time = quarter;
+          found = true;
+        }
+        if (/nov|dez/.test(v)) {
+          q.time = v.includes("nov") ? times[1] : times[0];
+          found = true;
+        }
+        if (party || /lieferant|kunde|privat/.test(v) || code) {
+          q = { ...empty, time: q.time, group: q.group };
+          if (code) q.code = code;
+          else if (party) {
+            q.party = party[0];
+            q.role = party[1];
+          } else
+            q.role = v.includes("lieferant")
+              ? "Lieferant"
+              : v.includes("kunde")
+                ? "Kunde"
+                : "Privat";
+          found = true;
+        }
+        if (/ausgaben|einnahmen/.test(v)) {
+          q.type = v.includes("ausgaben") ? "Ausgabe" : "Einnahme";
+          found = true;
+        }
+        if (v.includes("büro")) {
+          q.category = "Büro";
+          found = true;
+        }
+        if (/nach monat|pro monat/.test(v)) {
+          q.group = "Monat";
+          found = true;
+        }
+        chatQuery = q;
+        if (/widget|startseite/.test(v)) {
+          notice = "";
+          configure(q);
+          return;
+        }
+        notice = found
+          ? "Meine Auswahl für dich"
+          : "Dafür gibt es noch keine Demo. Die letzte Auswahl bleibt sichtbar.";
+      }
+
+      // Belege erklären den Einkauf. Die Buchung bleibt der Geldabfluss.
+      function shopping() {
+        const total = data[5][4][11],
+          old = sum(items.map((i) => cost(i.old)));
+        const i = items[product],
+          delta = cost(i.now) - cost(i.old);
+        const qty = (i.now[0] - i.old[0]) * i.old[1],
+          price = delta - qty;
+        return (
+          head("Einkäufe", B("receipt", "Kassenzettel ↗", "primary")) +
+          grid(
+            block(
+              kpi(
+                "Markthalle · Dezember",
+                eur(total),
+                "Monatssumme · +48 € zum November",
+              ) +
+                bars([
+                  ["Davon mit Bon", receiptTotal],
+                  ["Ohne Einzelpositionen", total - receiptTotal],
+                ]) +
+                noted("Für den restlichen Betrag fehlen Belege."),
+            ),
+            block(
+              kpi(
+                "Vergleichbare Artikel",
+                eur(receiptTotal - old) + " mehr",
+                "Je ein Bon im November und Dezember",
+              ) + actions(B("code", "Codewörter verwalten →", "link")),
+              "mini",
+            ),
+          ) +
+          block(
+            `<div class="spread wrap"><h2>Preis oder Menge?</h2>${badge("November → Dezember")}</div>${actions(...items.map((x, k) => B("product:" + k, esc(u.codes[k] || x.label), product === k ? "primary" : "chip")))}${grid(`<div>${pair("November", i.old[0] + " × " + eur(i.old[1]))}${pair("Dezember", i.now[0] + " × " + eur(i.now[1]))}${pair("Differenz", eur(delta))}</div>`, block(`<h3>${qty ? "Mehr gekauft" : "Gleiche Menge"}</h3><p class="gap">${eur(qty)} entfallen auf die Menge und ${eur(price)} auf den Preis.</p>${noted("Menge zum alten Preis, Preisänderung bei neuer Menge.")}`, "note"))}${B("receipt", "Zur Bonzeile →", "link gap")}`,
+            "gap",
+          )
+        );
+      }
+      function receipt() {
+        const i = items[product];
+        return (
+          head("Kassenzettel", B("shopping", "Einkauf analysieren →", "link")) +
+          grid(
+            block(
+              `<div class="ticket"><h2>MARKTHALLE</h2><p>12.12.2025 · 17:36</p><hr>${items.map((x, k) => `<button class="receiptline ${k === product ? "picked" : ""}" data-go="product:${k}"><span>${esc(u.codes[k] || x.raw)}<br><small>${x.now[0]} × ${eur(x.now[1])}</small></span><b>${eur(cost(x.now))}</b></button>`).join("")}<hr>${pair("SUMME", eur(receiptTotal))}<div class="barcode"></div></div>`,
+              "paper",
+            ),
+            stack(
+              block(
+                `<h3>Position ${product + 1}</h3>${pair("Artikel", esc(u.codes[product] || i.label))}${pair("Menge", i.now[0] + " " + (i.unit === "Packung" ? "Packungen" : i.unit === "Laib" ? "Laibe" : i.unit))}${actions(B("code", "Codewort bearbeiten", "primary"))}`,
+              ),
+              block(
+                `<h3>${u.confirmed ? "Zugeordnet" : "Buchung gefunden"}</h3>${noted("Markthalle · Girokonto · 13.12.2025")}${pair("Kartenzahlung", eur(receiptTotal))}${noted("Teil der Monatssumme von 468 €. Der Bon erhöht die Ausgaben nicht.")}${B("match", u.confirmed ? "Zuordnung lösen" : "Zuordnung bestätigen", "link gap")}`,
+                "note",
+              ),
+            ),
+          )
+        );
+      }
+      function codes() {
+        const i = items[product];
+        return (
+          head("Codewörter", B("receipt", "Zum Bon ↗", "link")) +
+          grid(
+            block(
+              `<h3>Eigene Begriffe</h3>${items.map((x, k) => pair("Position " + (k + 1), B("product:" + k, esc(u.codes[k] || "Vergeben") + " ↗", k === product ? "chip" : "link"))).join("")}${noted("Dasselbe Wort verbindet mehrere Positionen und frühere Treffer.")}`,
+            ),
+            block(
+              `<form id="codeform"><h3>Position ${product + 1}</h3><details class="gap"><summary>Original vor Ort anzeigen</summary>${i.raw} · ${i.label}</details><div class="gap">${input("word", "Codewort", u.codes[product])}</div>${actions(save("Speichern"), u.codes[product] ? B("forget", "Entfernen", "bare") : "")}</form>${u.codes[product] ? B("findcode", "Alle Treffer öffnen →", "link gap") : ""}${noted("Fiktive Artikel. Im Entwurf werden Codewörter nur für diese Sitzung gehalten.")}`,
+              "mini",
+            ),
+          )
+        );
+      }
+      function cloud() {
+        return (
+          head("Abo prüfen", B("home", "Zurück", "link")) +
+          grid(
+            block(
+              kpi("Cloudhaus · Software", "+12 €", "Je Monat seit Dezember") +
+                bars([
+                  ["Oktober", 44],
+                  ["November", 44],
+                  ["Dezember", 56],
+                ]) +
+                B("clouddata", "Alle Buchungen →", "link gap"),
+            ),
+            block(
+              `<h2>144 € im Jahr</h2><p class="gap">So viel kostet die Erhöhung, falls sie zwölf Monate gilt. Prüfe, ob du den größeren Tarif nutzt.</p>${noted("Die Hochrechnung ist noch keine Ersparnis.")}${actions(B("checked", u.checked ? "Wieder öffnen" : "Als geprüft markieren", "primary"))}`,
+              "note",
+            ),
+          )
+        );
+      }
+      const docs = [
+        [
+          "Studio Nord",
+          "Ausgangsrechnung",
+          850,
+          "Gewerbe",
+          "RE-125",
+          "12.12.2025",
+        ],
+        [
+          "Papierwerk",
+          "Eingangsrechnung",
+          95,
+          "Gewerbe",
+          "PW-305",
+          "09.12.2025",
+        ],
+        ["Markthalle", "Kassenbon", 43, "Privat", "MH-136", "12.12.2025"],
+      ];
+      function documents() {
+        const [p, t, n, r, id, date] = docs[doc],
+          linked = doc === 2 ? u.confirmed : u.linked[doc];
+        return (
+          head(
+            "Dokumente",
+            B("connect:Paperless", "Paperless einrichten ↗", "link"),
+          ) +
+          noted("Paperless-ngx · Beispielarchiv ohne Serverzugriff") +
+          grid(
+            block(
+              options(
+                "docType",
+                ["Alle", ...docs.map((d) => d[1])],
+                docType,
+                "Dokumenttyp",
+              ) +
+                docs
+                  .map(([p, t, n, r, id], k) =>
+                    docType === "Alle" || docType === t
+                      ? `<button class="receiptline ${k === doc ? "picked" : ""}" data-go="doc:${k}"><span>${p}<br><small>${t} · ${id}</small></span>${eur(n)}</button>`
+                      : "",
+                  )
+                  .join(""),
+            ),
+            block(
+              `<span class="eyebrow">${t}</span><h2 class="gap">${p}</h2>${noted(date + " · " + id)}${pair("Brutto", eur(n))}${pair("Abgleich", linked ? "Zugeordnet" : "Offen")}${actions(badge("cashloop"), badge(r === "Privat" ? "cl-privat" : "cl-gewerbe"), r === "Gewerbe" ? badge("cl-steuerrelevant") : "")}${noted("Vorschlag · " + p + " · " + eur(n) + " im Dezember")}${actions(B("linkdoc", linked ? "Zuordnung lösen" : "Treffer bestätigen", "primary"), B(doc === 2 ? "receipt" : "docsource", doc === 2 ? "Bon öffnen" : "Buchung öffnen", "link"))}`,
+              "mini",
+            ),
+          ) +
+          block(
+            "<h3>Tagging</h3>" +
+              noted(
+                "Der Korrespondent bezeichnet die Gegenpartei. Der Dokumenttyp legt die Richtung fest. Das Tag „cashloop“ wählt Dokumente innerhalb der vorhandenen Rechte aus. Nur ein Bereich pro Dokument. Rechnungen erklären Buchungen und erzeugen keine zweite Zahlung.",
+              ),
+            "gap",
+          )
+        );
+      }
+
+      // Reserven und geplante Käufe verändern keine gebuchten Umsätze.
+      function reserve(idx = 11) {
+        const t = totals({ ...empty, scope: "Gewerbe" }, idx);
+        const target = money((Math.max(0, t.net) * u.rate) / 100);
+        return { ...t, target, gap: Math.max(0, money(target - u.held)) };
+      }
+      function business() {
+        const t = reserve();
+        return (
+          head("Nebengewerbe", badge("Dezember 2025")) +
+          grid(
+            block(
+              kpi("Überschuss vor Rücklage", eur(t.net), "Gebuchte Zahlungen") +
+                pair("Umsatz", eur(t.inc)) +
+                pair("Betriebsausgaben", eur(t.out)) +
+                B("bizdetail", "Alle Vorgänge →", "link gap"),
+            ),
+            block(
+              `<form id="tax">${kpi("Steuerrücklage", eur(t.target), t.gap ? eur(t.gap) + " noch offen" : "Ziel abgedeckt")}<div class="form gap">${numeric("rate", "Annahme (%)", u.rate, 100, 0.5)}${numeric("held", "Reserviert (€)", u.held, 50000, 0.01)}</div>${actions(save("Übernehmen"))}</form>${noted("Eigene Planannahme auf positiven Überschuss. Keine Steuerberechnung.")}`,
+              "mini",
+            ),
+          ) +
+          grid(
+            ...["Kunde", "Lieferant"].map((role, k) =>
+              block(
+                "<h3>" +
+                  (k ? "Lieferanten" : "Kunden") +
+                  "</h3>" +
+                  t.rows
+                    .filter((x) => x.r === role)
+                    .map((x) =>
+                      pair(B("party:" + x.p, x.p + " →", "link"), eur(x.n)),
+                    )
+                    .join(""),
+              ),
+            ),
+          ) +
+          actions(
+            B("plan", "Kaufkraft simulieren", "primary"),
+            B("docs", "Dokumente ansehen", "link"),
+          )
+        );
+      }
+      function forecast() {
+        const budgets = months
+          .map((_, idx) => money(totals(empty, idx).net - reserve(idx).target))
+          .sort((a, b) => a - b);
+        const monthly = cautious ? budgets[2] : money(sum(budgets) / 12);
+        const r = reserve();
+        const initial = money(2500 - u.buffer - Math.max(r.target, u.held));
+        let balance = initial,
+          fees = 0,
+          cursor = 0;
+        const plain = [initial],
+          series = [initial],
+          purchases = [];
+        for (let i = 1; i <= 12; i++) {
+          balance = money(balance + monthly - fees);
+          plain.push(money(initial + monthly * i));
+          while (cursor < u.wishes.length) {
+            const w = u.wishes[cursor];
+            if (balance < w.price + w.fee) break;
+            balance = money(balance - w.price - w.fee);
+            fees = money(fees + w.fee);
+            purchases.push(i);
+            cursor++;
+          }
+          series.push(balance);
+        }
+        return { initial, monthly, plain, series, purchases };
+      }
+      function plan() {
+        const f = forecast(),
+          r = reserve();
+        return (
+          head(
+            "Prognose",
+            `<div class="pillset">${B("optimistic", "Erwartet", !cautious ? "active" : "")}${B("cautious", "Vorsichtig", cautious ? "active" : "")}</div>`,
+          ) +
+          grid(
+            block(
+              kpi(
+                "Frei nach 12 Monaten",
+                eur(f.series[12]),
+                "Mit Wünschen · " + eur(f.plain[12]) + " ohne Käufe",
+              ) +
+                trend(
+                  f.series,
+                  ["Start", ...months],
+                  "Freie Mittel mit und ohne Wünsche",
+                  f.plain,
+                ) +
+                noted("2026 · Durchgezogen mit Käufen, gestrichelt ohne") +
+                `<details class="gap"><summary>Monatswerte öffnen</summary>${months.map((m, i) => pair(m, eur(f.series[i + 1]))).join("")}</details>`,
+            ),
+            block(
+              `<h3>Dein Spielraum</h3>${pair("Liquide Mittel", "2.500 €")}${pair("Steuerrücklage", eur(Math.max(u.held, r.target)))}<form id="bufferform" class="gap">${numeric("buffer", "Puffer (€)", u.buffer, 100000)}${actions(save("Neu berechnen"))}</form>${pair("Heute frei", eur(f.initial))}${pair("Pro Monat", eur(f.monthly))}${noted((cautious ? "Drittschwächster Monat" : "Durchschnitt") + " aus 2025 nach monatlicher Rücklage.")}${B("business", "Rücklage bearbeiten →", "link")}`,
+              "mini",
+            ),
+          ) +
+          block(
+            `<div class="spread wrap"><h2>Wunschliste</h2>${B("wishnew", "+ Wunsch", "primary")}</div>${u.wishes
+              .map((w, k) => {
+                const m = f.purchases[k];
+                return `<div class="spread item wrap"><div><h3>${k + 1}. ${esc(w.name)}</h3>${noted(eur(w.price) + " · " + eur(w.fee) + "/Monat · Ziel " + months[w.due - 1])}</div><div>${badge(m ? months[m - 1] + (m > w.due ? " · nach Ziel" : " · im Plan") : "Nicht in 2026")}${actions(k ? B("promote:" + k, "Vorziehen", "link") : "", B("wish:" + k, "Ändern", "bare"))}</div></div>`;
+              })
+              .join(
+                "",
+              )}${noted("Reihenfolge bestimmt die Priorität. Gekauft wird zum ersten finanzierbaren Monatsende einschließlich erster Monatsrate. Eine spätere Unterdeckung bleibt im Verlauf sichtbar.")}`,
+            "gap",
+          )
+        );
+      }
+      function wishEditor() {
+        const w = u.wishes[wish] || { name: "", price: 500, fee: 0, due: 6 };
+        return (
+          head("Wunsch planen", B("plan", "Abbrechen", "bare")) +
+          block(
+            `<form id="wishform"><div class="form">${input("wishname", "Name", w.name)}${numeric("price", "Kaufpreis (€)", w.price, 1000000, 0.01, 1)}${numeric("fee", "Folgekosten pro Monat (€)", w.fee, 100000, 0.01)}${field("Wunschmonat 2026", options("due", months, months[w.due - 1]))}</div>${actions(save("Simulieren"), wish >= 0 ? B("wishdel", "Wunsch löschen", "bare") : "")}</form>`,
+          )
+        );
+      }
+
+      // Profil, Anmeldung und Freigaben sind reine Zustandsentwürfe.
+      function login() {
+        return `<section class="signin panel">${logo}<h1 class="group">Willkommen zurück</h1><p>Wähle ein Demo-Profil.</p>${names.map((n, k) => `<button class="receiptline" data-go="login:${k}"><span>${n} · ${k ? "Mitglied" : "Verwaltung"}</span>Weiter →</button>`).join("")}${noted("Die App würde hier einen Passkey anfordern. Demo ohne echte Anmeldung oder Zugriffsschutz.")}</section>`;
+      }
+      const providers = ["ChatGPT", "Paperless", "E-Mail"];
+      function profile() {
+        return (
+          head("Einstellungen", B("logout", "Abmelden")) +
+          grid(
+            stack(
+              block(
+                `<h3>${names[who]} · ${who ? "Mitglied" : "Verwaltung"}</h3>${noted("Persönliches Demo-Profil mit eigenen Widgets, Codewörtern und Verbindungen.")}${actions(B("logout", "Profil wechseln", "link"))}`,
+                "mini",
+              ),
+              block(
+                `<h3>Benutzerverwaltung</h3>${who ? noted("Einladungen verwaltet Alex.") : pair("Alex", "Verwaltung") + pair("Robin", "Mitglied") + pair("Demo-Einladung", u.joined ? "Ausstehend" : "Inaktiv") + B("invite", u.joined ? "Einladung widerrufen" : "Einladung simulieren", "link gap")}`,
+              ),
+            ),
+            block(
+              `<h3>Verbindungen</h3>${providers.map((k) => pair(k + "<br><small>" + (u.connections[k] ? "Demo verbunden" : "Nicht eingerichtet") + "</small>", B("connect:" + k, "Öffnen →", "link"))).join("")}${actions(B("sendprefs", "Mailversand planen", "link"), B("phone", "iPhone-Import", "link"))}`,
+            ),
+          )
+        );
+      }
+      function connection() {
+        const copy = {
+          ChatGPT: [
+            "ChatGPT-Abo verwenden",
+            "Die Freigabe würde im Systembrowser stattfinden. Berechtigung und Tarif müssen geprüft werden. Keine automatische API-Abrechnung.",
+            "Freigegebene Kennzahlen und Fragen. Keine Belegbilder, Originalnamen geschützter Artikel oder fremden Profile.",
+          ],
+          Paperless: [
+            "Paperless-ngx verbinden",
+            "Testserver · paperless.example.invalid",
+            "Lesender Zugriff auf freigegebene Dokumente mit dem Tag „cashloop“. Die echte Instanz steht noch aus.",
+          ],
+          "E-Mail": [
+            "Versanddienst verbinden",
+            "Testdienst · mail.example.invalid",
+            "Berichte gehen nur an die verifizierte Adresse des angemeldeten Profils.",
+          ],
+        }[connected];
+        return (
+          head(connected, B("profile", "Zurück", "link")) +
+          block(
+            `<h2>${copy[0]}</h2><p class="gap">${copy[1]}</p><div class="result">${copy[2]}</div>${badge(u.connections[connected] ? "Demo verbunden" : "Noch nicht verbunden")}${actions(B("consent", u.connections[connected] ? "Verbindung trennen" : "Freigabe simulieren", "primary"), B("profile", "Abbrechen", "bare"))}${noted("Diese Vorschau öffnet keine externen Dienste und speichert keine Zugangsdaten.")}`,
+          )
+        );
+      }
+      function sendprefs() {
+        return (
+          head("Berichte per E-Mail", B("profile", "Zurück", "link")) +
+          block(
+            `<form id="schedule"><h3>${names[who].toLowerCase()}@example.invalid</h3>${noted("Demo-Adresse · Europe/Berlin · Kein Versand")}${[
+              ["monthly", "Monatsrückblick am Monatsersten"],
+              ["annual", "Jahresrückblick am 1. Januar"],
+              ["amounts", "Beträge in der Mail anzeigen"],
+            ]
+              .map(
+                ([key, l]) =>
+                  `<label class="row item"><input type="checkbox" id="${key}" ${u.mail[key] ? "checked" : ""}>${l}</label>`,
+              )
+              .join(
+                "",
+              )}${field("Uhrzeit", `<input type="time" required id="clock" value="${u.mail.clock}">`)}${actions(save("Auswahl speichern"), B("mailpreview", "Vorschau", "link"))}</form>`,
+          )
+        );
+      }
+      function inbox() {
+        return (
+          head("Eingang", B("phone", "iPhone testen ↗", "primary")) +
+          grid(
+            ...["Bonfoto", "Finanzguru"].map((f, i) =>
+              block(
+                `<div class="eyebrow">${i ? "XLSX" : "Foto"}</div><h2 class="gap">${f}</h2>${noted(i ? "Konten prüfen und Dubletten erkennen." : "Artikel zuordnen und Codewörter ergänzen.")}${actions(B("import:" + i, "Beispiel laden", "primary"))}`,
+                i ? "mini" : "note",
+              ),
+            ),
+          ) +
+          block(
+            `<h3>Importverlauf</h3>${u.imports.map((f) => pair(f + "<br><small>Bereits erfasst · keine Dubletten</small>", B(f === "Bonfoto" ? "receipt" : "analysis", "Öffnen →", "link"))).join("")}${pair("Markthalle · 12. Dezember", B("receipt", u.confirmed ? "Zugeordnet" : "Bon prüfen", "link"))}${pair("Finanzguru · 31. Dezember", B("analysis", "Buchungen →", "link"))}${noted("Entwurf mit Beispieldateien. Es werden keine echten Bilder oder Bankdaten geladen.")}`,
+            "gap",
+          )
+        );
+      }
+      function phone() {
+        const isShortcut = share === "Kurzbefehl",
+          photo = payload === "Bonfoto";
+        return (
+          head("Auf dem iPhone", B("inbox", "Eingang →", "link")) +
+          grid(
+            `<div class="phone"><div class="spread"><b>9:41</b><i></i><b>5G ▰</b></div><div class="screen">${photo ? '<div class="slip"><b>MARKTHALLE</b><br>12. Dezember<br>•••••••••••••••<br>SUMME　43 €<div class="barcode"></div></div>' : '<div class="xls">XLSX</div>'}</div><div class="sheet"><div class="handle"></div><strong>${photo ? "Bonfoto.jpg" : "Alle Buchungen.xlsx"}</strong>${noted("Teilen mit")}${isShortcut ? `<button data-go="sharefile" class="receiptline"><b>◈　An Cashloop senden</b> ›</button>` : `<button class="appicon" data-go="sharefile">${logo}</button>`}${noted("Profil · " + names[who] + "　·　Demo")}</div></div>`,
+            block(
+              `<h3>Übergabe testen</h3>${actions(...["Kurzbefehl", "Share Extension"].map((s) => B("share:" + s, s, s === share ? "primary" : "")))}<p class="gap">${isShortcut ? "Webapp plus einmalig eingerichtete Aktion im Teilen-Menü." : "Eigener App-Eintrag mit installiertem iOS-Modul."}</p>${actions(...["Bonfoto", "Finanzguru"].map((s) => B("payload:" + s, s, s === payload ? "chip" : "")))}${noted("Tippe im dargestellten Teilen-Menü auf Cashloop. Der Eingang zeigt danach den Importstatus.")}`,
+            ),
+          )
+        );
+      }
+
+      function motif(color, index) {
+        const draw = (shape) =>
+          '<svg class="art" aria-hidden="true" viewBox="-156 -156 312 312" fill="' +
+          color +
+          '">' +
+          shape +
+          "</svg>";
+        const repeat = (n, f) =>
+          Array.from({ length: n }, (_, i) => f(i)).join("");
+        if (index === 1)
+          return draw(
+            repeat(
+              36,
+              (i) =>
+                '<rect x="-7" y="-146" height="' +
+                (90 + 28 * Math.sin(i * 0.35)) +
+                '" width="14" rx="7" transform="rotate(' +
+                10 * i +
+                ')"/>',
+            ),
+          );
+        if (index === 2)
+          return draw(
+            repeat(
+              11,
+              (i) =>
+                '<rect x="-125" y="-125" width="250" height="250" rx="42" stroke="' +
+                color +
+                '" stroke-width="5" fill="none" transform="rotate(' +
+                i * 9 +
+                ") scale(" +
+                (1 - i * 0.075) +
+                ')"/>',
+            ),
+          );
+        if (index === 3)
+          return draw(
+            repeat(
+              16,
+              (i) =>
+                '<ellipse rx="14" ry="78" cy="-72" transform="rotate(' +
+                i * 22.5 +
+                ')"/>',
+            ),
+          );
+        return art(color);
+      }
+      function replay() {
+        const period = annual
+          ? year
+          : !monthNames.includes(query.time)
+            ? "Dezember 2025"
+            : query.time;
+        const t = totals({ ...empty, time: period });
+        const month = period.split(" ")[0];
+        const costs = combine({ ...empty, time: period }).find(
+          (x) => x.p === "Markthalle",
+        ).n;
+        const top = months
+          .map((m, i) => [m, totals(empty, i).net])
+          .sort((a, b) => b[1] - a[1])[0];
+        const stories = [
+          [
+            "01　/　Dein Rückblick",
+            annual ? "Das war<br>dein 2025." : "Hallo,<br>" + month + "!",
+            annual
+              ? "Zwölf Monate, acht Quellen und ein Blick auf das, was geblieben ist."
+              : "Dein Monat in vier Momenten. Was ist geblieben, was hat sich verändert?",
+            "#30255a",
+            "#d8ff72",
+            "#b6a1ff",
+          ],
+          [
+            "02　/　Sparquote",
+            t.rate,
+            "Von " +
+              eur(t.inc) +
+              " Einnahmen sind dir " +
+              eur(t.net) +
+              " geblieben.",
+            "#d8ff72",
+            "#24203b",
+            "#96bf37",
+          ],
+          [
+            "03　/　" + (annual ? "Stärkster Monat" : "Einkäufe"),
+            annual ? top[0] + ". · " + eur(top[1]) : eur(costs),
+            annual
+              ? "So hoch war dein größter Monatsüberschuss."
+              : "So viel ging an die Markthalle. Im Vormonat waren es " +
+                eur(data[5][4][period.startsWith("Nov") ? 9 : 10]) +
+                ".",
+            "#c6b7ff",
+            "#251b42",
+            "#7455df",
+          ],
+          [
+            "04　/　Zum Mitnehmen",
+            eur(t.net),
+            annual
+              ? "Dein Jahresüberschuss. In der Analyse siehst du, wie er sich zusammensetzt."
+              : "Dein Überschuss für " +
+                month +
+                ". Schau dir an, wie Einnahmen und Ausgaben zusammenpassen.",
+            "#22233b",
+            "#fff",
+            "#cdf782",
+          ],
+        ];
+        const [label, headline, sub, bg, fg, stroke] = stories[slide];
+        return (
+          '<div class="spread tools"><div class="pillset">' +
+          btn("month", "Monat", annual ? "" : "active") +
+          btn("year", "Jahr", annual ? "active" : "") +
+          "</div>" +
+          btn("home", "Schließen ×", "bare") +
+          '</div><section class="story" style="background:' +
+          bg +
+          ";color:" +
+          fg +
+          '">' +
+          motif(stroke, slide) +
+          '<div><div class="track">' +
+          stories
+            .map((_, i) => '<i class="' + (i <= slide ? "on" : "") + '"></i>')
+            .join("") +
+          '</div><div class="eyebrow">' +
+          label +
+          '</div></div><div class="copy"><h2>' +
+          headline +
+          "</h2><p>" +
+          sub +
+          '</p></div><div class="bottom"><div class="row">' +
+          (slide ? btn("prev", "← Zurück") : "") +
+          btn(
+            slide === 3 ? "deep" : "next",
+            slide === 3 ? "Zur Analyse ↗" : "Weiter →",
+            "lime",
+          ) +
+          '</div><b style="background:' +
+          bg +
+          ';padding:5px;border-radius:10px">' +
+          (slide + 1) +
+          ' / 4</b></div></section><div class="spread tools"><small>Gesamtübersicht · ' +
+          period +
+          "</small>" +
+          btn("mail", icon("mail") + "Mailvorschau") +
+          "</div>"
+        );
+      }
+      function mail() {
+        const p = annual
+            ? year
+            : !monthNames.includes(query.time)
+              ? "Dezember 2025"
+              : query.time,
+          t = totals({ ...empty, time: p });
+        return (
+          '<div class="spread tools"><h2>Mailvorschau</h2>' +
+          btn("back", "← Rückblick") +
+          '</div><div class="row wrap group">' +
+          btn(
+            "detail",
+            details ? "✓ Beträge eingeblendet" : "Beträge einblenden",
+            "chip",
+          ) +
+          '<small>Entwurf · Kein Versand</small></div><section class="mail"><table role="presentation"><tr><td style="background:#2c244c;color:white;font-size:21px;font-weight:bold">◎ cashloop <span style="float:right;color:#d8ff72;font-size:12px;line-height:30px">REPLAY　✳</span></td></tr><tr><td style="background:#e8e2ff"><div class="eyebrow">' +
+          p +
+          '</div><h2 style="font-size:32px;margin-top:8px">Dein Rückblick<br>ist da.</h2></td></tr><tr><td><p>Hallo! Dein ' +
+          (annual ? "Jahr" : "Monat") +
+          " in vier Momenten ist bereit. Entdecke, was sich verändert hat und was geblieben ist.</p>" +
+          (details
+            ? '<p style="background:#f1f8e6;padding:14px;border-radius:12px"><strong>' +
+              t.rate +
+              " Sparquote　·　" +
+              eur(t.net) +
+              " übrig</strong></p>"
+            : "") +
+          btn("start", "Rückblick ansehen　→", "primary gap") +
+          '<p class="hint">Den vollständigen Bericht siehst du nach der Anmeldung in Cashloop.</p></td></tr><tr><td style="border-top:1px solid #ecebf2;font-size:12px;color:#686875">Cashloop · ' +
+          (annual ? "Jahres" : "Monats") +
+          "rückblick · " +
+          btn("sendprefs", "Versand verwalten", "link") +
+          "</td></tr></table></section>"
+        );
+      }
+
+      const views = {
+        home,
+        analysis,
+        chat,
+        filter: filters,
+        review: replay,
+        mail,
+        profile,
+        shopping,
+        receipt,
+        code: codes,
+        cloud,
+        business,
+        plan,
+        wish: wishEditor,
+        docs: documents,
+        login,
+        connection,
+        sendprefs,
+        phone,
+        inbox,
+      };
+      const links = [
+        ["shopping", "Einkäufe"],
+        ["business", "Gewerbe"],
+        ["plan", "Prognose"],
+        ["docs", "Dokumente"],
+        ["review", "Replay"],
+        ["phone", "iPhone"],
+      ];
+      function render() {
+        if (page === "login") {
+          app.innerHTML = login();
+          return;
+        }
+        const tab = (v, n) => B(v, n, page === v ? "active" : "");
+        const header = `<header>${logo}<nav>${tab("home", "Überblick")}${tab("analysis", "Analyse")}${tab("chat", "Chat")}</nav><div class="row">${B("inbox", "↓ Eingang", "chip")}<button class="avatar" aria-label="Profil und Einstellungen" data-go="profile">${names[who][0]}</button></div></header>`;
+        const sub = `<div class="sub">${links.map(([k, n]) => tab(k, n)).join("")}</div>`;
+        app.innerHTML =
+          header +
+          sub +
+          (toast ? `<div class="notice" role="status">${toast}</div>` : "") +
+          views[page]() +
+          `<footer><span>Entwurf 02 · Fiktive Daten · Nur für diese Sitzung</span>${B("profile", "Einstellungen →", "link")}</footer>`;
+        toast = "";
+      }
+      function show(q) {
+        query = { ...empty, ...q };
+        page = "analysis";
+        mode = "Buchungen";
+      }
+      function record(f) {
+        if (!u.imports.includes(f)) u.imports.unshift(f);
+        toast = "Beispiel geprüft · Bereits vorhanden · 0 neue Buchungen";
+        page = "inbox";
+      }
+      function resetPrivate() {
+        draft = chatQuery = undefined;
+        query = { ...empty };
+        notice = message = toast = connected = "";
+        doc = slide = product = 0;
+        docType = "Alle";
+        mode = "Grafik";
+        previous = "home";
+        organize = annual = cautious = details = false;
+        wish = edit = -1;
+        share = "Kurzbefehl";
+        payload = "Bonfoto";
+      }
+      function go(k) {
+        const [action, arg] = k.split(":"),
+          i = Number(arg),
+          before = page;
+        switch (action) {
+          case "logout":
+            resetPrivate();
+            page = "login";
+            break;
+          case "login":
+            who = i;
+            u = users[i];
+            page = "home";
+            break;
+          case "invite":
+            u.joined = !u.joined;
+            break;
+          case "connect":
+            connected = arg;
+            page = "connection";
+            break;
+          case "consent":
+            u.connections[connected] = !u.connections[connected];
+            toast =
+              "Demo-Verbindung " +
+              (u.connections[connected] ? "aktiviert" : "getrennt");
+            page = "profile";
+            break;
+          case "organize":
+            organize = !organize;
+            break;
+          case "hide":
+            u.hidden = u.hidden.includes(arg)
+              ? u.hidden.filter((n) => n !== arg)
+              : [...u.hidden, arg];
+            break;
+          case "filter":
+            configure(query, -2);
+            break;
+          case "clear":
+            advanced = false;
+            draft = {
+              ...empty,
+              chart: "Balken",
+              size: "Halb",
+              period: "Fixieren",
+            };
+            break;
+          case "add":
+            configure(query);
+            break;
+          case "configure":
+            configure(
+              page === "chat" ? chatQuery : page === "filter" ? draft : query,
+            );
+            break;
+          case "edit":
+            configure(chatQuery, -2);
+            break;
+          case "cancel":
+            page = previous;
+            break;
+          case "apply":
+            query = { ...draft };
+            page = previous === "analysis" ? "analysis" : "home";
+            break;
+          case "save": {
+            if (!totals(draft).rows.length) {
+              toast = "Keine Treffer. Bitte ändere die Filter.";
+              break;
+            }
+            const w = {
+              ...draft,
+              name: draft.name?.trim() || short(draft) || totals(draft).metric,
+              follow: draft.period === "Startseite folgen",
+            };
+            if (edit >= 0) u.widgets[edit] = w;
+            else u.widgets.unshift(w);
+            page = "home";
+            toast = "Widget gespeichert";
+            break;
+          }
+          case "remove":
+            u.widgets.splice(i, 1);
+            break;
+          case "up":
+            u.widgets.splice(i - 1, 0, ...u.widgets.splice(i, 1));
+            break;
+          case "editw":
+            configure(u.widgets[i], i);
+            break;
+          case "load": {
+            const w = u.widgets[i];
+            show({ ...w, time: w.follow ? query.time : w.time });
+            break;
+          }
+          case "reset":
+            query = { ...empty, time: query.time };
+            break;
+          case "mode":
+            mode = arg;
+            break;
+          case "chat":
+            if (page !== "chat") {
+              chatQuery = { ...(page === "filter" ? draft : query) };
+              message = notice = "";
+            }
+            page = "chat";
+            break;
+          case "ask":
+            ask(samples[i]);
+            break;
+          case "askcode":
+            chatQuery = { ...empty, code: u.codes[i], time: chatQuery.time };
+            notice = "Aus den vorhandenen Belegen";
+            message = u.codes[i];
+            break;
+          case "sources":
+            show(chatQuery);
+            break;
+          case "product":
+            product = i;
+            break;
+          case "forget":
+            u.codes[product] = "";
+            toast = "Codewort entfernt";
+            break;
+          case "findcode":
+            show({ time: year, code: u.codes[product] });
+            break;
+          case "match":
+            u.confirmed = !u.confirmed;
+            break;
+          case "checked":
+            u.checked = !u.checked;
+            break;
+          case "clouddata":
+            show({ time: year, party: "Cloudhaus" });
+            break;
+          case "party":
+            show({ party: arg });
+            break;
+          case "bizdetail":
+            show({ scope: "Gewerbe" });
+            break;
+          case "optimistic":
+          case "cautious":
+            cautious = action === "cautious";
+            break;
+          case "wish":
+          case "wishnew":
+            wish = action === "wish" ? i : -1;
+            page = "wish";
+            break;
+          case "wishdel":
+            u.wishes.splice(wish, 1);
+            page = "plan";
+            break;
+          case "promote":
+            u.wishes.splice(i - 1, 0, ...u.wishes.splice(i, 1));
+            break;
+          case "doc":
+            doc = i;
+            break;
+          case "linkdoc":
+            if (doc === 2) u.confirmed = !u.confirmed;
+            else u.linked[doc] = !u.linked[doc];
+            break;
+          case "docsource":
+            show({ party: docs[doc][0] });
+            break;
+          case "share":
+            share = arg;
+            break;
+          case "payload":
+            payload = arg;
+            break;
+          case "sharefile":
+            record(payload);
+            break;
+          case "import":
+            record(i ? "Finanzguru" : "Bonfoto");
+            break;
+          case "review":
+            annual = query.time === year;
+            slide = 0;
+            page = "review";
+            break;
+          case "prev":
+          case "next":
+            slide = Math.min(
+              3,
+              Math.max(0, slide + (action === "prev" ? -1 : 1)),
+            );
+            break;
+          case "year":
+          case "month":
+            annual = action === "year";
+            slide = 0;
+            break;
+          case "deep":
+            show({
+              time: annual
+                ? year
+                : monthNames.includes(query.time)
+                  ? query.time
+                  : times[0],
+            });
+            break;
+          case "mail":
+          case "mailpreview":
+            if (action === "mailpreview") {
+              slide = 0;
+              annual = false;
+            }
+            details = u.mail.amounts;
+            page = "mail";
+            break;
+          case "detail":
+            details = !details;
+            break;
+          case "start":
+          case "back":
+            if (action === "start") slide = 0;
+            page = "review";
+            break;
+          default:
+            if (Object.hasOwn(views, action)) page = action;
+        }
+        render();
+        if (before !== page) window.scrollTo(0, 0);
+        if (action === "save" && page === "home")
+          app
+            .querySelector('[data-go="load:' + Math.max(0, edit) + '"]')
+            .scrollIntoView({ block: "nearest" });
+        if (action === "next" || action === "prev")
+          app
+            .querySelector(
+              '[data-go="' + (slide === 3 ? "deep" : "next") + '"]',
+            )
+            .focus({ preventScroll: true });
+      }
+      app.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-go]");
+        if (b) go(b.dataset.go);
+      });
+      app.addEventListener("input", (e) => {
+        const k = e.target.dataset.key;
+        if (k === "name" || k === "min") {
+          draft[k] =
+            k === "min"
+              ? Math.max(0, Number(e.target.value) || 0) || ""
+              : e.target.value;
+          if (k === "min") {
+            app.querySelector(".result").outerHTML = result(draft);
+            const preview = document.getElementById("previewBars");
+            if (preview && draft.chart === "Balken")
+              preview.innerHTML = bars(groupValues(draft));
+          }
+        }
+      });
+      app.addEventListener("change", (e) => {
+        const k = e.target.dataset.key;
+        if (!k || ["name", "min", "due"].includes(k)) return;
+        if (k === "docType") {
+          docType = e.target.value;
+          doc = Math.max(
+            0,
+            docs.findIndex((d) => d[1] === docType),
+          );
+        } else {
+          if (page === "filter")
+            advanced = document.getElementById("more").open;
+          const q = page === "filter" ? draft : query;
+          q[k] = e.target.value;
+          if (k === "role") q.party = q.category = "Alle";
+        }
+        render();
+      });
+      app.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = (id) => document.getElementById(id).value.trim(),
+          num = (id) => Number(val(id));
+        switch (e.target.id) {
+          case "ask":
+            ask(e.target.querySelector("input").value);
+            break;
+          case "codeform":
+            if (val("word").toLowerCase() === "alle") {
+              toast =
+                "Bitte wähle ein anderes Wort. „Alle“ ist für die Filter reserviert.";
+              break;
+            }
+            u.codes[product] = val("word");
+            toast = "Codewort auf beide Belege angewendet";
+            break;
+          case "tax":
+            u.rate = num("rate");
+            u.held = num("held");
+            toast = "Prognose aktualisiert";
+            break;
+          case "bufferform":
+            u.buffer = num("buffer");
+            break;
+          case "wishform": {
+            const w = {
+              name: val("wishname"),
+              price: num("price"),
+              fee: num("fee"),
+              due:
+                months.indexOf(app.querySelector("[data-key=due]").value) + 1,
+            };
+            if (wish === -1) u.wishes.push(w);
+            else u.wishes[wish] = w;
+            page = "plan";
+            break;
+          }
+          case "schedule":
+            for (const k of ["monthly", "annual", "amounts"])
+              u.mail[k] = document.getElementById(k).checked;
+            u.mail.clock = val("clock");
+            toast = "Zeitplan gespeichert · Demo ohne Versand";
+            break;
+        }
+        render();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (page === "review" && ["ArrowRight", "ArrowLeft"].includes(e.key))
+          go(e.key === "ArrowRight" ? "next" : "prev");
+      });
+      let touch;
+      app.addEventListener(
+        "touchstart",
+        (e) => {
+          touch = e.touches[0].clientX;
+        },
+        { passive: true },
+      );
+      app.addEventListener(
+        "touchend",
+        (e) => {
+          const dx = e.changedTouches[0].clientX - touch;
+          if (page === "review" && Math.abs(dx) > 55)
+            go(dx < 0 ? "next" : "prev");
+        },
+        { passive: true },
+      );
+      render();
+    </script>
+  </body>
+</html>

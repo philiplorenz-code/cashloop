@@ -1,0 +1,158 @@
+.market-chart {
+  margin: 0;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.market-chart figcaption {
+  font-size: 15px;
+  font-weight: 650;
+}
+.mc-period {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  border-radius: 12px;
+  padding: 3px;
+  background: var(--subtle);
+  width: min(100%, 360px);
+}
+.mc-period button {
+  flex: 1 0 auto;
+  background: none;
+  border: 0;
+  color: var(--hint);
+  font-size: 13px;
+  padding: 3px;
+  min-width: 42px;
+  min-height: 44px;
+}
+.mc-period button[aria-pressed="true"] {
+  background: white;
+  color: var(--accent);
+  box-shadow: 0 1px 5px #22455519;
+}
+.mc-readout,
+.mc-readout > span {
+  display: flex;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.mc-readout {
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.mc-readout time,
+.mc-ref,
+.mc-dates,
+.mc-axis {
+  font-size: 12px;
+  color: var(--hint);
+}
+.mc-readout b {
+  font-size: clamp(20px, 3vw, 26px);
+  letter-spacing: -0.025em;
+}
+.mc-readout .mc-ref {
+  align-items: center;
+  gap: 6px;
+  color: #116b61;
+  font-weight: 600;
+}
+.mc-ref::before {
+  content: "";
+  width: 18px;
+  border-top: 2px dashed currentColor;
+}
+.mc-graph {
+  display: flex;
+  gap: 10px;
+  height: clamp(160px, 24vw, 235px);
+}
+.mc-axis {
+  flex: none;
+  display: grid;
+  line-height: 1;
+  text-align: right;
+}
+.mc-axis span {
+  grid-area: 1 / 1;
+  position: relative;
+  align-self: start;
+  transform: translateY(-50%);
+}
+.mc-plot {
+  --marker-gutter: 7px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+.mc-plot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.mc-plot svg {
+  display: block;
+  margin-inline: var(--marker-gutter);
+  width: calc(100% - 2 * var(--marker-gutter));
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mc-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.mc-comparison {
+  stroke: #147668;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.mc-pointer {
+  --marker-x: calc(var(--marker-gutter) + (100% - 2 * var(--marker-gutter)) * var(--marker-position));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mc-pointer::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: var(--marker-x);
+  width: 1px;
+  background: #54a1c547;
+}
+.mc-pointer i {
+  position: absolute;
+  left: var(--marker-x);
+  transform: translate(-50%, -50%);
+  width: 11px;
+  height: 11px;
+  background: var(--accent);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px #18384755;
+}
+.mc-dates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.market-chart + .market-chart {
+  margin-top: 20px;
+}
+.mc-axis {
+  max-width: 35%;
+}
+.mc-axis span {
+  overflow-wrap: anywhere;
+}

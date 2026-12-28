@@ -1,0 +1,15 @@
+services:
+  cashloop:
+    image: cashloop:local
+    build: .
+    environment:
+      CASHLOOP_LAN_ORIGINS: "${CASHLOOP_LAN_ORIGINS:-}"
+    ports: ["127.0.0.1:8787:8787"]
+    volumes: ["cashloop-data:/data"]
+    read_only: true
+    tmpfs: ["/tmp:size=128m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+volumes:
+  cashloop-data:

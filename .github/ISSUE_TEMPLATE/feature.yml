@@ -1,0 +1,27 @@
+name: Funktionswunsch
+description: Eine neue Funktion oder Verbesserung für Cashloop vorschlagen
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Bitte ausschließlich fiktive Beispiele und keine echten Finanz- oder Zugangsdaten verwenden.
+  - type: textarea
+    id: need
+    attributes:
+      label: Welche Frage oder Aufgabe soll Cashloop lösen?
+      placeholder: Ich möchte erkennen, welche Lieferanten in diesem Quartal teurer geworden sind.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Wo wird die Funktion gebraucht?
+      multiple: true
+      options: [Web, iPhone, Chat, E-Mail, Import, Integration]
+  - type: textarea
+    id: test
+    attributes:
+      label: Woran erkennen wir, dass es funktioniert?
+      placeholder: Ich kann den Vergleich als Widget ablegen und die betreffenden Rechnungen öffnen.
+    validations:
+      required: true

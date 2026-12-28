@@ -1,0 +1,88 @@
+.shortcut-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shortcut-list li + li {
+  border-top: 1px solid var(--line);
+}
+.shortcut-list a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 6px;
+  min-height: 48px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.shortcut-list a:hover {
+  background: var(--subtle);
+}
+.shortcut-list svg {
+  color: var(--accent);
+}
+.shortcut-list small {
+  display: block;
+}
+.leisure-overview {
+  display: grid;
+  gap: 8px 18px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+}
+.leisure-overview h2 {
+  font-size: 17px;
+}
+.leisure-overview h2 svg {
+  color: var(--accent);
+  vertical-align: -2px;
+  margin-inline-end: 6px;
+}
+.leisure-overview dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+}
+.leisure-overview dt {
+  color: var(--hint);
+  font-size: 12px;
+}
+.leisure-overview dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  margin: 2px 0 0;
+}
+.shortcut-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 690;
+}
+.leisure-overview > a {
+  justify-self: start;
+}
+#lp h2 {
+  scroll-margin-top: 16px;
+}
+.push-settings {
+  max-width: 760px;
+}
+.push-settings > .hint {
+  margin-block: 8px;
+}
+#push-controls button,
+.push-preference {
+  min-height: 44px;
+}
+.push-preference input {
+  flex: 0 0 20px;
+}
+@media (min-width: 760px) {
+  .leisure-overview {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}

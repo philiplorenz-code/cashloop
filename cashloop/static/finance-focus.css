@@ -1,0 +1,455 @@
+.finance-focus {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.finance-focus h2 {
+  margin: 0;
+}
+.finance-focus summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+}
+#app .liquidity-panel {
+  background: var(--surface);
+  padding: 0;
+  border: 1px solid var(--line);
+  overflow: clip;
+}
+.liquidity-main { padding: var(--dashboard-pad); }
+.liquidity-header,
+.trial-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.liquidity-header h2 {
+  font-size: clamp(19px, 2.4vw, 27px);
+}
+.liquidity-header p {
+  margin: 4px 0 0;
+  color: var(--hint);
+  font-size: 13px;
+}
+#liquidity-group {
+  width: auto;
+  min-width: min(100%, 126px);
+  max-width: min(100%, 240px);
+  margin: 0;
+  font-size: 16px;
+}
+.liquidity-body {
+  margin-top: 17px;
+}
+.liquidity-metrics,
+.invoice-totals,
+.trial-comparison {
+  display: grid;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.liquidity-metrics {
+  grid-template-columns: minmax(0, 1.85fr) repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px clamp(13px, 2vw, 24px);
+}
+.liquidity-metrics > div {
+  min-width: 0;
+  container-type: inline-size;
+}
+.liquidity-metrics dt {
+  color: var(--hint);
+  font-size: 13px;
+}
+.liquidity-metrics dd {
+  margin: 2px 0 0;
+  font-weight: 670;
+  font-size: clamp(13px, 14cqi, 21px);
+}
+.liquidity-metrics .liquidity-primary dd {
+  line-height: 1.09;
+  letter-spacing: -0.038em;
+  font-size: clamp(21px, 16cqi, 46px);
+  font-weight: 720;
+  color: var(--ink);
+}
+.liquidity-figure {
+  min-width: 0;
+  margin: 12px 0 0;
+}
+.liquidity-chart {
+  width: 100%;
+  display: block;
+  max-height: 222px;
+  overflow: visible;
+}
+.liquidity-fill { fill: var(--subtle); }
+.liquidity-gridline { stroke: var(--line); stroke-width: 1; opacity: .7; }
+.liquidity-gridline.zero-line { stroke: var(--chart-secondary); opacity: 1; }
+.liquidity-guide { stroke: var(--chart-secondary); stroke-dasharray: 3 4; }
+.liquidity-label { fill: var(--hint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.liquidity-path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.8;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+}
+.liquidity-point {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.liquidity-point.selected-point { fill: var(--accent); }
+.liquidity-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--hint);
+}
+.liquidity-figure figcaption strong { color: var(--ink); }
+.liquidity-follow {
+  background: var(--surface);
+  padding: 10px var(--dashboard-pad) 1px;
+}
+.liquidity-signal {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  gap: 7px;
+  border: 0;
+  background: var(--subtle);
+  border-radius: 12px;
+  padding: 8px 11px;
+}
+.liquidity-signal.has-gap {
+  background: #fbefe8;
+}
+button.liquidity-signal.has-gap:hover {
+  background: #f7e4d7;
+  filter: none;
+}
+.liquidity-signal.has-gap small {
+  color: #8d3c27;
+}
+.liquidity-signal-text {
+  min-width: 0;
+  flex: 1;
+}
+.liquidity-signal-text small,
+.liquidity-signal-text strong {
+  display: block;
+}
+.liquidity-signal-text small {
+  font-size: 12px;
+}
+.liquidity-signal-text strong {
+  font-size: 15px;
+}
+.liquidity-signal .signal-action {
+  color: var(--accent);
+  font-size: 12px;
+}
+.liquidity-signal svg {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin: 0;
+}
+.liquidity-evidence {
+  margin-top: 2px;
+}
+.liquidity-evidence summary {
+  font-weight: 570;
+  color: var(--accent);
+}
+.liquidity-evidence .hint {
+  max-width: 76ch;
+}
+.funding-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.funding-header p {
+  margin: 5px 0 0;
+  color: var(--hint);
+}
+.funding-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(16px, 3vw, 34px);
+  align-items: start;
+  margin-top: 16px;
+}
+.funding-layout #funding-test .form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 10px;
+}
+.funding-layout #funding-test .form > :is(:nth-child(-n + 2), :last-child) {
+  grid-column: 1 / -1;
+}
+.funding-layout #funding-test :is(input, select) {
+  min-width: 0;
+  font-size: 16px;
+}
+.funding-results {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 12px;
+  background: var(--subtle);
+}
+.funding-results h3 {
+  margin: 0 0 8px;
+}
+.funding-results > .hint {
+  margin-bottom: 0;
+}
+.funding-legend {
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  color: var(--hint);
+  font-size: 13px;
+  padding-bottom: 8px;
+}
+.funding-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.funding-legend span::before {
+  content: "";
+  width: 13px;
+  height: 5px;
+  border-radius: 8px;
+  background: #7897a6;
+}
+.funding-legend span:last-child::before {
+  background: var(--accent);
+}
+.funding-month {
+  border-top: 1px solid var(--line);
+}
+.funding-month > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(40px, 1.5fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  list-style: none;
+}
+.funding-month > summary::-webkit-details-marker,
+.invoice-row > summary::-webkit-details-marker {
+  display: none;
+}
+.funding-period {
+  font-weight: 650;
+}
+.funding-bars {
+  display: grid;
+  gap: 4px;
+}
+.funding-bars i {
+  height: 5px;
+  background: #7897a6;
+  border-radius: 8px;
+}
+.funding-bars i + i {
+  background: var(--accent);
+}
+.funding-delta {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.funding-delta small {
+  display: block;
+  line-height: 1.2;
+}
+.receipt-candidates {
+  border: 1px solid var(--accent-soft);
+  border-radius: 12px;
+  background: var(--subtle);
+  padding: 0 12px 4px;
+}
+.receipt-candidates summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 12px;
+  color: var(--accent);
+  font-weight: 630;
+}
+.receipt-candidates .item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.receipt-candidates .item small {
+  display: block;
+}
+.invoice-row > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  list-style: none;
+}
+.invoice-identity {
+  min-width: 0;
+}
+.invoice-identity strong,
+.invoice-identity small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.invoice-identity small {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--hint);
+}
+.invoice-row[data-invoice-kind="past"] .invoice-identity small {
+  color: #8d345b;
+}
+.invoice-row > summary > b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-totals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  background: var(--accent-soft);
+  padding: 14px;
+  border-radius: 12px;
+}
+.invoice-totals dd,
+.trial-comparison dd {
+  margin: 3px 0 0;
+  font-size: clamp(15px, 2vw, 22px);
+  font-weight: 680;
+  overflow-wrap: anywhere;
+}
+.invoice-totals dt,
+.trial-comparison dt {
+  font-size: 12px;
+  color: var(--hint);
+}
+.invoice-context {
+  margin-block: 8px;
+}
+.invoice-columns {
+  display: grid;
+  gap: 16px;
+}
+.invoice-columns:has(.invoice-paper) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.invoice-columns > div,
+.invoice-columns label {
+  min-width: 0;
+}
+.invoice-paper {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  align-self: start;
+}
+.invoice-paper h4 {
+  margin: 0 0 7px;
+}
+.invoice-paper a {
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
+.invoice-paper select {
+  max-width: 100%;
+}
+.trial-title {
+  align-items: center;
+}
+.trial-title h3 {
+  margin: 0;
+  font-size: 21px;
+}
+.trial-title span {
+  font-size: 13px;
+  color: var(--hint);
+}
+.trial-progress {
+  min-width: 120px;
+}
+.trial-progress progress {
+  display: block;
+  accent-color: var(--accent);
+  max-width: 100%;
+}
+.trial-comparison {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 12px;
+  background: var(--subtle);
+  border-radius: 12px;
+}
+@media (max-width: 700px) {
+  .funding-layout,
+  .invoice-columns:has(.invoice-paper) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 470px) {
+  .liquidity-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .liquidity-primary {
+    grid-column: 1 / -1;
+  }
+  .liquidity-metrics .liquidity-primary dd {
+    font-size: clamp(29px, 10vw, 37px);
+  }
+  .liquidity-body {
+    margin-top: 12px;
+  }
+  .liquidity-header > div {
+    flex: 1 1 135px;
+  }
+  #liquidity-group {
+    max-width: min(100%, 137px);
+    padding-inline: 9px;
+  }
+  .liquidity-signal .signal-action {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+
+.wish-list {
+  overflow-wrap: anywhere;
+}
+.wish-list > h2 {
+  margin-bottom: 12px;
+}
+.wish-line {
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.wish-line .hint,
+.wish-note {
+  margin-block: 4px 8px;
+}
+.wish-line > .row {
+  margin-top: 5px;
+}
+.wish-list summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+}

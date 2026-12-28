@@ -1,0 +1,129 @@
+.lex-panel {
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.lex-head,
+.lex-head > div,
+.lex-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.lex-head select {
+  width: auto;
+  min-width: 0;
+}
+.lex-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+  gap: 16px;
+  margin-block: 18px;
+}
+.lex-metrics strong {
+  display: block;
+  font-size: clamp(21px, 2.1vw, 30px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.lex-metrics div:last-child strong {
+  color: var(--accent);
+}
+.lex-legend {
+  color: var(--hint);
+  font-size: 13px;
+  gap: 14px;
+}
+.lex-legend span:before {
+  display: inline-block;
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 3px;
+}
+.lex-chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin: 12px 0;
+  gap: 2px;
+}
+.lex-chart button {
+  display: block;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  border-radius: 5px;
+}
+.lex-chart button:hover,
+.lex-chart button[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+.lex-chart button span {
+  display: flex;
+  height: 110px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.lex-chart i {
+  width: 29%;
+  max-width: 24px;
+  border-radius: 3px 3px 0 0;
+}
+.lex-chart .revenue,
+.lex-legend span:first-child:before {
+  background: var(--chart-accent);
+}
+.lex-chart .cost,
+.lex-legend span:nth-child(2):before {
+  background: #bb673e;
+}
+.lex-alert {
+  padding: 12px;
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.lex-panel details {
+  border-top: 1px solid var(--line);
+  padding: 4px 0;
+}
+.lex-panel details summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 670;
+  cursor: pointer;
+}
+.lex-panel summary .item {
+  display: inline-flex;
+  width: calc(100% - 24px);
+  vertical-align: middle;
+  border: 0;
+  padding: 0;
+}
+.lex-panel .item {
+  flex-wrap: wrap;
+}
+.lex-panel .item div {
+  min-width: 0;
+  flex: 1 1 155px;
+}
+.lex-panel .item small {
+  display: block;
+}
+@media (max-width: 620px) {
+  .lex-chart {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .lex-chart button span {
+    height: 70px;
+  }
+  .lex-legend small {
+    display: none;
+  }
+}

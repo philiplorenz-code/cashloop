@@ -1,0 +1,147 @@
+{
+  "WFWorkflowClientVersion": "3036.0.4",
+  "WFWorkflowMinimumClientVersion": 900,
+  "WFWorkflowMinimumClientVersionString": "900",
+  "WFWorkflowIcon": {
+    "WFWorkflowIconGlyphNumber": 59511,
+    "WFWorkflowIconStartColor": 3679049983
+  },
+  "WFWorkflowTypes": [
+    "ActionExtension"
+  ],
+  "WFQuickActionSurfaces": [],
+  "WFWorkflowHasShortcutInputVariables": true,
+  "WFWorkflowInputContentItemClasses": [
+    "WFGenericFileContentItem",
+    "WFImageContentItem",
+    "WFPhotoMediaContentItem"
+  ],
+  "WFWorkflowOutputContentItemClasses": [],
+  "WFWorkflowNoInputBehavior": {
+    "Name": "WFWorkflowNoInputBehaviorShowError",
+    "Parameters": {
+      "Error": "Öffne in Fotos oder Dateien das Teilen-Menü eines Bonfotos oder einer XLSX-Datei."
+    }
+  },
+  "WFWorkflowImportQuestions": [
+    {
+      "ActionIndex": 0,
+      "Category": "Parameter",
+      "ParameterKey": "WFTextActionText",
+      "Text": "Füge den Server aus Cashloop → Eingang → iPhone einrichten ein. Nur Rechnername und Port, ohne https:// oder Pfad.",
+      "DefaultValue": ""
+    },
+    {
+      "ActionIndex": 1,
+      "Category": "Parameter",
+      "ParameterKey": "WFTextActionText",
+      "Text": "Füge deinen persönlichen Upload-Schlüssel aus Cashloop ein. Ohne „Bearer“ und ohne Leerzeichen.",
+      "DefaultValue": ""
+    }
+  ],
+  "WFWorkflowActions": [
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
+      "WFWorkflowActionParameters": {
+        "WFTextActionText": "",
+        "UUID": "C3E28965-9037-4DB3-951B-893E7D6CBC92"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
+      "WFWorkflowActionParameters": {
+        "WFTextActionText": "",
+        "UUID": "AFD92469-977C-46CA-8D89-9315BDA62C38"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
+      "WFWorkflowActionParameters": {
+        "WFHTTPMethod": "POST",
+        "WFURL": {
+          "WFSerializationType": "WFTextTokenString",
+          "Value": {
+            "string": "https://￼/api/share?format=text",
+            "attachmentsByRange": {
+              "{8, 1}": {
+                "Type": "ActionOutput",
+                "OutputUUID": "C3E28965-9037-4DB3-951B-893E7D6CBC92",
+                "OutputName": "Text"
+              }
+            }
+          }
+        },
+        "WFHTTPHeaders": {
+          "WFSerializationType": "WFDictionaryFieldValue",
+          "Value": {
+            "WFDictionaryFieldValueItems": [
+              {
+                "WFKey": {
+                  "WFSerializationType": "WFTextTokenString",
+                  "Value": {
+                    "string": "Authorization"
+                  }
+                },
+                "WFItemType": 0,
+                "WFValue": {
+                  "WFSerializationType": "WFTextTokenString",
+                  "Value": {
+                    "string": "Bearer ￼",
+                    "attachmentsByRange": {
+                      "{7, 1}": {
+                        "Type": "ActionOutput",
+                        "OutputUUID": "AFD92469-977C-46CA-8D89-9315BDA62C38",
+                        "OutputName": "Text"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "WFKey": {
+                  "WFSerializationType": "WFTextTokenString",
+                  "Value": {
+                    "string": "Content-Type"
+                  }
+                },
+                "WFItemType": 0,
+                "WFValue": {
+                  "WFSerializationType": "WFTextTokenString",
+                  "Value": {
+                    "string": "application/octet-stream"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "WFHTTPBodyType": "File",
+        "WFRequestVariable": {
+          "WFSerializationType": "WFTextTokenAttachment",
+          "Value": {
+            "Type": "ExtensionInput"
+          }
+        },
+        "UUID": "B4C7E774-817E-484B-BCC7-D334FF66B409"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.showresult",
+      "WFWorkflowActionParameters": {
+        "Text": {
+          "WFSerializationType": "WFTextTokenString",
+          "Value": {
+            "string": "￼",
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "Type": "ActionOutput",
+                "OutputUUID": "B4C7E774-817E-484B-BCC7-D334FF66B409",
+                "OutputName": "Contents of URL"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

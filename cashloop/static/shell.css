@@ -1,0 +1,434 @@
+/* Application frame */
+body {
+  background: var(--canvas);
+}
+main {
+  letter-spacing: -0.012em;
+}
+#app > .tools,
+main > .row,
+main > .hint,
+footer {
+  background: transparent;
+  padding-inline: 0;
+}
+#app > .tools {
+  margin: 4px 0 6px;
+  padding-block: 14px;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.033em;
+}
+h1 {
+  font-size: clamp(26px, 3vw, 32px);
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 17px;
+}
+small,
+.hint {
+  font-size: 13px;
+}
+button,
+select,
+input {
+  border-radius: 9px;
+  touch-action: manipulation;
+}
+button:hover {
+  box-shadow: none;
+}
+button.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.primary {
+  background: var(--accent);
+}
+:where(button, select, a, summary, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#page-title:focus {
+  outline: none;
+}
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.skip:focus {
+  position: absolute;
+  top: 4px;
+  background: white;
+  padding: 8px;
+  z-index: 12;
+}
+section.card,
+.panel {
+  border-radius: 16px;
+}
+section.mini {
+  background: white;
+  border: 1px solid var(--line);
+}
+section.note {
+  background: var(--subtle);
+}
+section.note .eyebrow {
+  color: var(--accent);
+}
+footer {
+  border-radius: 0;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+}
+@media (max-width: 620px) {
+  #app > .tools {
+    padding-block: 6px;
+    margin: 6px 0 12px;
+    gap: 12px;
+  }
+  .tools .row select[data-key="time"] {
+    min-width: 118px;
+  }
+}
+@media (max-width: 365px) {
+  .tools .row select[data-key="time"] {
+    flex-basis: 100%;
+  }
+}
+.empty-shop {
+  text-align: center;
+  padding: clamp(32px, 8vw, 86px) 20px;
+}
+.empty-shop p {
+  max-width: 385px;
+  margin: 12px auto 20px;
+  color: var(--hint);
+  line-height: 1.6;
+}
+.empty-shop .row {
+  justify-content: center;
+  gap: 18px;
+}
+.receipt-demo {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+}
+.receipt-demo svg {
+  width: 32px;
+  height: 32px;
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
+
+/* A single workspace for a query, its chart and its payments. */
+.filter-note,
+.analysis-top,
+.query-actions,
+.ledger-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.filter-note {
+  margin-bottom: 12px;
+  padding: 0 12px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-radius: 10px;
+}
+.filter-note span {
+  flex: 1 1 10rem;
+}
+.selected-filter {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.analysis-top .row {
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.analysis-top .link {
+  padding-inline: 0;
+}
+.analysis-value {
+  margin-block: 14px 8px;
+  border-top: 1px solid var(--line);
+  padding-block: 16px 8px;
+  align-items: center;
+}
+.analysis-value .metric {
+  font-size: clamp(24px, 4vw, 32px);
+  margin-block: 4px;
+}
+.analysis-value label {
+  margin: 0;
+  max-width: 100%;
+}
+.analysis-value select {
+  width: 100%;
+}
+.ledger-line {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  min-height: 56px;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.ledger-line > span {
+  flex: 1 1 7rem;
+}
+.ledger-line small {
+  display: block;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.ledger-line strong {
+  margin-left: auto;
+  font-weight: 600;
+}
+.ledger-line:hover {
+  color: var(--accent);
+  background: var(--subtle);
+  filter: none;
+}
+.ledger-line strong,
+.summary strong,
+.ranking b,
+.analysis-value .metric {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+.query-form,
+.query-actions {
+  max-width: 780px;
+  margin-inline: auto;
+}
+.query-form .result {
+  margin-bottom: 0;
+}
+.query-form .widget-fields {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.query-form :is([data-key="category"], [data-key="account"]) {
+  width: 100%;
+}
+.query-form label:has([data-key="account"]) {
+  grid-column: 1/-1;
+}
+.query-actions {
+  padding-block: 12px;
+}
+:is(.query-form, .receipt-queue, .import-log) summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px 0;
+  min-height: 44px;
+}
+.query-form summary {
+  color: var(--accent);
+}
+.import-log {
+  padding-block: 6px;
+}
+.import-log details + details {
+  border-top: 1px solid var(--line);
+}
+.receipt-queue h2 {
+  margin-right: 4px;
+}
+@media (max-width: 820px) {
+  #app:has(.query-actions) {
+    display: flex;
+    flex-direction: column;
+    height: calc(
+      100dvh - max(8px, env(safe-area-inset-top)) -
+        max(8px, env(safe-area-inset-bottom))
+    );
+    padding-bottom: 0;
+  }
+  #app:has(.query-actions) :is(.app-header, footer) {
+    display: none;
+  }
+  #app:has(.query-actions) > .tools {
+    flex: none;
+    margin: 0;
+    padding: 4px 0 10px;
+  }
+  .query-form {
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+    flex: 1;
+    max-width: none;
+    scroll-padding-block: 10px;
+  }
+  .query-actions {
+    margin: 0;
+    flex: none;
+    max-width: none;
+    padding: 10px 0 0;
+  }
+  .query-actions button {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+  .query-actions .primary {
+    flex: 1;
+    font-size: 13px;
+    max-width: 220px;
+  }
+  #booking label.row,
+  #app .card :is(.bare, .link),
+  .ranking summary,
+  .query-form select {
+    min-height: 44px;
+  }
+  #booking label.row {
+    cursor: pointer;
+    padding-block: 6px;
+  }
+  #booking input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .tools .row.query-tools {
+    display: flex;
+    flex-wrap: nowrap;
+    width: auto;
+  }
+  .tools .row.query-tools select[data-key="time"] {
+    flex: 1 0 122px;
+    width: auto;
+  }
+  .analysis-top .pillset {
+    width: 100%;
+  }
+  .analysis-top .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 600px) {
+  .tools .row.query-tools {
+    flex: 1 0 206px;
+    max-width: 100%;
+  }
+  .analysis-value {
+    margin-top: 0;
+  }
+  .analysis-value label {
+    flex: 1 1 124px;
+  }
+  .analysis-top .row {
+    gap: 0 8px;
+  }
+  .analysis-top .row button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .analysis-top .row svg {
+    display: none;
+  }
+  .analysis-top .row button {
+    font-size: 12px;
+  }
+  .query-actions {
+    gap: 4px;
+  }
+}
+.insight-row {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+}
+.insight-row > summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 6px;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.insight-row > summary::-webkit-details-marker {
+  display: none;
+}
+.insight-row > summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 6px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.insight-row[open] > summary::after {
+  transform: rotate(225deg);
+}
+.insight-row small {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.insight-row p {
+  max-width: 70ch;
+  line-height: 1.6;
+  margin-block: 8px;
+}
+.insight-row .bare {
+  padding-inline: 6px;
+}
+.insight-panel > .label {
+  margin-top: 16px;
+}
+.insight-panel summary {
+  min-height: 44px;
+}
+.insight-row[open] {
+  padding-bottom: 10px;
+}
+#startup {
+  margin: 15vh auto;
+  max-width: 360px;
+  padding: 18px;
+  text-align: center;
+}
+
+.lab-card { overflow-wrap: anywhere; }
+.lab-card summary { padding: 14px 0; cursor: pointer; font-weight: 600; }
+.lab-card details + details { border-top: 1px solid var(--line); }
+.lab-card label.row { padding: 8px 0; }
+.lab-card small { display: block; }

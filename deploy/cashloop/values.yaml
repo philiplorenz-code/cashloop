@@ -1,0 +1,8 @@
+image: cashloop:local
+origin: http://127.0.0.1:8787
+storage: 10Gi
+storageClass: ""
+
+# Enable only with an ingress policy restricting TCP/9091 to Prometheus.
+metrics:
+  enabled: false

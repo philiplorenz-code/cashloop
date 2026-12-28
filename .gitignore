@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+.venv/
+.env*
+__pycache__/
+*.pyc
+*.sqlite*
+data/
+*.xlsx
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,120 @@
+.investment .grid {
+  align-items: start;
+}
+.investment .card {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.investment details {
+  margin-top: 12px;
+  border-top: 1px solid var(--subtle);
+}
+.investment details > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.investment summary::before {
+  content: "›";
+  font-size: 20px;
+  color: var(--chart-accent);
+}
+.investment details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.investment summary::-webkit-details-marker {
+  display: none;
+}
+.investment summary .item {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+}
+.investment .item b {
+  white-space: normal;
+  text-align: right;
+}
+.investment form {
+  min-width: 0;
+}
+.investment input,
+.investment select {
+  min-width: 0;
+  max-width: 100%;
+}
+.investment [data-invest-remove] {
+  display: block;
+}
+.investment .metric {
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+}
+@media (max-width: 600px) {
+  .investment [data-invest-form="plan"] > .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .investment .item {
+    flex-wrap: wrap;
+  }
+}
+.market-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 8px;
+}
+.market-tabs button {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 8px 13px;
+}
+.market-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.market-bar .item {
+  border: 0;
+  padding-bottom: 5px;
+}
+.market-bar .rail {
+  height: 7px;
+  margin: 0 0 8px;
+}
+.market-bar .rail i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+}
+#market-live small {
+  display: block;
+}
+#market-live .ledger-line small {
+  font-weight: 400;
+}
+#market-live .item > div,
+#market-live .ledger-line > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .market-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .market-kpis .card:first-child {
+    grid-column: 1/-1;
+  }
+  .market-kpis .card:not(:first-child) .metric {
+    font-size: clamp(16px, 4.4vw, 24px);
+  }
+  .market-tabs button {
+    font-size: 13px;
+    padding: 7px 10px;
+    flex: auto;
+  }
+}
