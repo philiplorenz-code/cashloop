@@ -1,7 +1,7 @@
 <h1 align="center"><img src="cashloop/static/icon.svg" width="40" alt=""> Cashloop</h1>
 
 <p align="center">
-  Deine selbst gehostete Finanz-App für Gehalt, Nebengewerbe und Rücklagen.<br>
+  Mit Cashloop siehst du, wohin dein Geld fließt und welche Abbuchungen noch anstehen.<br>
   <a href="https://me.philiplorenz.com/projekte/cashloop">Cashloop in Bildern</a> ·
   <a href="#lokal-ausprobieren">Installation</a> ·
   <a href="docs/schnellstart.md">Erste Schritte</a> ·
@@ -11,9 +11,9 @@
 ![Ausgaben im Dezember nach Kategorie und im Vergleich der letzten sechs Monate](docs/ausgaben.png)
 
 <p align="center">
-  <img src="docs/finanzcheck-mobil.png" width="31%" alt="Finanzcheck mit eigenem Vermögen und Fremdgeld">
+  <img src="docs/finanzcheck-mobil.png" width="31%" alt="Finanzcheck mit Vermögensverlauf und einem Hinweis auf steigende Fixkosten">
   <img src="docs/kalender-mobil.png" width="31%" alt="Zahlungskalender mit anstehenden Abbuchungen und 30-Tage-Prognose">
-  <img src="docs/chat-mobil.png" width="31%" alt="Der lokale Chat findet 426 € für Lebensmittel in den Dezemberausgaben">
+  <img src="docs/chat-mobil.png" width="31%" alt="Der lokale Chat zeigt, wie viel du für Lebensmittel ausgegeben hast">
 </p>
 
 <details>
@@ -25,7 +25,7 @@
 
 ![Verlauf von eigenem Vermögen und Gesamtwert](docs/vermoegen.png)
 
-![Finanzcheck mit Hinweisen auf fehlende Belege und eine Steuerfrist](docs/finanzcheck.png)
+![Finanzcheck mit Hinweisen auf steigende Fixkosten und einen neuen Höchststand beim Vermögen](docs/finanzcheck.png)
 
 </details>
 
