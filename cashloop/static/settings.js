@@ -74,6 +74,10 @@ function profile() {
     ) +
     grid(
       stack(
+        c.cockpit ? block(
+          `<h3>Tagescockpit</h3><p class="hint">Lesefreigabe für Vermögensänderung und Anzahl heutiger Ausgänge.</p>
+          ${actions(B("cockpit-revoke", "Tagescockpit trennen", "link"))}`,
+        ) : "",
         c.mcpURL ? block(
           `<h3>Cashloop in ChatGPT</h3>
           <p class="hint">Füge in ChatGPT einen benutzerdefinierten MCP-Server mit OAuth hinzu. Melde dich auf der Freigabeseite mit deinem Cashloop-Konto an.</p>

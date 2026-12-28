@@ -79,6 +79,7 @@ type app struct {
 	db              *sql.DB
 	key             *fernet.Key
 	origin          string
+	cockpitCallback string
 	origins         map[string]string
 	logins, imports sync.Mutex
 	recent          []time.Time
@@ -125,6 +126,13 @@ func openApp(dir, origin string) (*app, error) {
 	if err != nil || u.Hostname() == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "http" && u.Scheme != "https") {
 		return nil, errors.New("CASHLOOP_ORIGIN ungültig")
 	}
+	callback := os.Getenv("CASHLOOP_COCKPIT_CALLBACK")
+	if callback != "" {
+		target, err := url.Parse(callback)
+		if err != nil || target.Scheme != "https" || target.Hostname() == "" || target.User != nil || target.Path != "/cockpit/cashloop/callback" || target.RawPath != "" || target.RawQuery != "" || target.ForceQuery || target.Fragment != "" || strings.Contains(callback, "#") {
+			return nil, errors.New("CASHLOOP_COCKPIT_CALLBACK ungültig")
+		}
+	}
 	if err = os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
@@ -164,7 +172,7 @@ func openApp(dir, origin string) (*app, error) {
 		db.Close()
 		return nil, err
 	}
-	return &app{metrics: newTelemetry(db, os.Stdout), db: db, key: key, origin: origin, origins: map[string]string{u.Host: origin}, send: sendMail}, nil
+	return &app{metrics: newTelemetry(db, os.Stdout), db: db, key: key, cockpitCallback: callback, origin: origin, origins: map[string]string{u.Host: origin}, send: sendMail}, nil
 }
 
 // Extra origins belong to the local TLS proxy. Never infer them from forwarded headers.
@@ -267,6 +275,7 @@ func (a *app) routes() http.Handler {
 	handle("POST /api/share", false, share)
 	handle("POST /api/access/{action}", true, access)
 	handle("POST /api/mcp/revoke", true, revokeMCP)
+	handle("POST /api/cockpit/revoke", true, revokeCockpit)
 	handle("GET /api/market", true, marketData)
 	handle("POST /api/market", true, marketData)
 	handle("GET /api/state", true, state)

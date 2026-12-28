@@ -83,6 +83,14 @@ Cashloop ordnet jedes OAuth-Token genau dem Konto zu, das den Zugriff bestätigt
 
 Lade eine bereits geöffnete Cashloop-Seite neu, um Änderungen aus ChatGPT zu sehen.
 
-Unter **Einstellungen → Cashloop in ChatGPT → Alle ChatGPT-Zugriffe widerrufen** sperrst du alle MCP-Verbindungen deines Kontos. Eine erneute Freigabe beginnt wieder bei der Anmeldung.
+Unter **Einstellungen → Cashloop in ChatGPT → Alle ChatGPT-Zugriffe widerrufen** sperrst du die ChatGPT-Verbindungen deines Kontos. Eine erneute Freigabe beginnt wieder bei der Anmeldung.
 
 Der Server verwendet Streamable HTTP und OAuth mit PKCE. ChatGPT braucht eine erreichbare HTTPS-Adresse oder einen [Secure MCP Tunnel](https://developers.openai.com/plugins/deploy/connect-chatgpt). Die Heimnetzadresse des Mac mini ist nur im Heimnetz erreichbar.
+
+## Optionale Lesefreigabe fürs Tagescockpit
+
+Die Instanz kann genau eine zusätzliche HTTPS-Rücksprungadresse über `CASHLOOP_COCKPIT_CALLBACK` zulassen, etwa `https://home.example.org/cockpit/cashloop/callback`. Ohne diese Einstellung bleibt die Integration aus. Verwende nur eine vertrauenswürdige eigene Instanz.
+
+Starte die Verbindung im Tagescockpit, prüfe auf der Cashloop-Freigabeseite das Konto und den angezeigten Zielhost und bestätige den Lesezugriff. Unter **Einstellungen → Tagescockpit → Tagescockpit trennen** kannst du ihn unabhängig von ChatGPT widerrufen.
+
+Der eigene OAuth-Scope `cashloop.briefing.read` stellt nur das Werkzeug `tagescockpit` bereit. Es liefert Tagesdatum, Vergleichsmonat, Veränderung des erfassten eigenen Vermögens in Cent und die Anzahl heutiger Ausgänge ohne Umbuchungen. Bei fehlenden oder fortgeschriebenen Kontosalden und wechselnder Kontenzahl bleibt die Veränderung leer. Bereits zugestellte Briefings bleiben beim Empfänger.

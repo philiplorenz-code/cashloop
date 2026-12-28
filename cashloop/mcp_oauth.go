@@ -14,6 +14,7 @@ import (
 )
 
 const (
+	cockpitRead = "cashloop.briefing.read"
 	mcpRead     = "cashloop.read"
 	mcpWrite    = "cashloop.write"
 	mcpCallback = "https://chatgpt.com/connector_platform_oauth_redirect"
@@ -21,6 +22,12 @@ const (
 
 var mcpScopes = []string{mcpRead, mcpWrite}
 
+func (a *app) advertisedScopes() []string {
+	if a.cockpitCallback != "" {
+		return []string{mcpRead, mcpWrite, cockpitRead}
+	}
+	return mcpScopes
+}
 func (a *app) mcpURL() string { return a.origin + "/mcp" }
 
 // Opaque credentials are bound to this resource, even if an instance changes origin.
@@ -41,7 +48,7 @@ func oauthError(w http.ResponseWriter, status int, reason string) {
 func (a *app) mcpMetadata(w http.ResponseWriter, r *http.Request) {
 	oauthJSON(w, 200, object{
 		"resource": a.mcpURL(), "resource_name": "Cashloop",
-		"authorization_servers": []string{a.origin}, "scopes_supported": mcpScopes,
+		"authorization_servers": []string{a.origin}, "scopes_supported": a.advertisedScopes(),
 		"bearer_methods_supported": []string{"header"},
 	})
 }
@@ -57,12 +64,12 @@ func (a *app) mcpIssuer(w http.ResponseWriter, r *http.Request) {
 		"response_types_supported":              []string{"code"},
 		"grant_types_supported":                 []string{"authorization_code", "refresh_token"},
 		"code_challenge_methods_supported":      []string{"S256"},
-		"scopes_supported":                      mcpScopes,
+		"scopes_supported":                      a.advertisedScopes(),
 	})
 }
 
 func (a *app) mcpRedirectAllowed(raw string) bool {
-	if raw == mcpCallback {
+	if raw == mcpCallback || (a.cockpitCallback != "" && raw == a.cockpitCallback) {
 		return true
 	}
 	// Local MCP Inspector may use a loopback callback on local instances.
@@ -111,11 +118,15 @@ func (a *app) mcpRegister(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	scope := strings.Join(mcpScopes, " ")
+	if client.Redirects[0] == a.cockpitCallback {
+		scope = cockpitRead
+	}
 	oauthJSON(w, 201, object{
 		"client_id": id, "redirect_uris": client.Redirects,
 		"token_endpoint_auth_method": "none", "response_types": []string{"code"},
 		"grant_types": []string{"authorization_code", "refresh_token"},
-		"scope":       strings.Join(mcpScopes, " "),
+		"scope":       scope,
 	})
 }
 
@@ -133,12 +144,14 @@ func pkceText(s string, min, max int) bool {
 
 var mcpConsent = template.Must(template.New("mcp-consent").Parse(`<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ChatGPT mit Cashloop verbinden</title><link rel="stylesheet" href="/static/tokens.css"><link rel="stylesheet" href="/static/style.css">
+<title>{{.Client}} mit Cashloop verbinden</title><link rel="stylesheet" href="/static/tokens.css"><link rel="stylesheet" href="/static/style.css">
 <style>body{background:var(--canvas);padding:24px}main{max-width:480px;margin:6vh auto}section{padding:24px}li{margin-block:8px}form{display:flex;flex-wrap:wrap;gap:8px}</style>
-</head><body><main><section><h1>ChatGPT mit Cashloop verbinden</h1>
+</head><body><main><section><h1>{{.Client}} mit Cashloop verbinden</h1>
 <p class="hint">Du bist in Cashloop als <strong>{{.Name}}</strong> angemeldet.</p>
-<ul><li>ChatGPT darf Daten aus deinem Cashloop-Konto lesen. Aufgerufene Inhalte können in deiner Unterhaltung erscheinen.</li>
-{{if .Write}}<li>ChatGPT darf außerdem Änderungen vornehmen und eingerichtete Synchronisierungen starten.</li>{{end}}</ul>
+<ul>{{if .Cockpit}}<li>Dein Tagescockpit unter <strong>{{.Host}}</strong> darf die Veränderung deines erfassten Vermögens zum Vormonat und die Anzahl heutiger Ausgänge abrufen.</li>
+<li>Diese Angaben können im Morgenbriefing und in deiner E-Mail erscheinen. Die Verbindung hat keinen Schreibzugriff und erhält keine Kontonamen oder einzelnen Buchungen.</li>
+{{else}}<li>ChatGPT darf Daten aus deinem Cashloop-Konto lesen. Aufgerufene Inhalte können in deiner Unterhaltung erscheinen.</li>
+{{if .Write}}<li>ChatGPT darf außerdem Änderungen vornehmen und eingerichtete Synchronisierungen starten.</li>{{end}}{{end}}</ul>
 <p class="hint">Du kannst die Freigabe in den Cashloop-Einstellungen widerrufen.</p>
 <form class="gap" action="{{.Action}}" method="post"><button class="primary" name="decision" value="allow">Zugriff zulassen</button><button name="decision" value="deny">Ablehnen</button></form>
 </section></main></body></html>`))
@@ -168,23 +181,31 @@ func (a *app) mcpAuthorize(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, callback.String(), http.StatusSeeOther)
 	}
 	scope := q.Get("scope")
-	if scope == "" {
-		scope = mcpRead
-	}
+	cockpit := target == a.cockpitCallback
 	write := false
-	for _, permission := range strings.Fields(scope) {
-		switch permission {
-		case mcpRead:
-		case mcpWrite:
-			write = true
-		default:
+	if cockpit {
+		if scope != cockpitRead || len(q.Get("state")) < 32 {
 			toClient("error", "invalid_scope")
 			return
 		}
-	}
-	scope = mcpRead
-	if write {
-		scope += " " + mcpWrite
+	} else {
+		if scope == "" {
+			scope = mcpRead
+		}
+		for _, permission := range strings.Fields(scope) {
+			switch permission {
+			case mcpRead:
+			case mcpWrite:
+				write = true
+			default:
+				toClient("error", "invalid_scope")
+				return
+			}
+		}
+		scope = mcpRead
+		if write {
+			scope += " " + mcpWrite
+		}
 	}
 	resource := q.Get("resource")
 	challenge := q.Get("code_challenge")
@@ -215,7 +236,11 @@ func (a *app) mcpAuthorize(w http.ResponseWriter, r *http.Request) {
 		// the consent CSRF check while still suppressing cross-origin referrers.
 		w.Header().Set("Referrer-Policy", "same-origin")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' "+callback.Scheme+"://"+callback.Host)
-		mcpConsent.Execute(w, object{"Name": name, "Write": write, "Action": r.URL.RequestURI()})
+		label := "ChatGPT"
+		if cockpit {
+			label = "Tagescockpit"
+		}
+		mcpConsent.Execute(w, object{"Client": label, "Cockpit": cockpit, "Host": callback.Host, "Name": name, "Write": write, "Action": r.URL.RequestURI()})
 		return
 	}
 	if r.ParseForm() != nil || r.PostForm.Get("decision") != "allow" {
@@ -270,6 +295,12 @@ func (a *app) mcpToken(w http.ResponseWriter, r *http.Request) {
 				return err
 			}
 		}
+		if scope == cockpitRead {
+			var redirect string
+			if a.cockpitCallback == "" || tx.QueryRow("select redirect from mcp_clients where id=?", client).Scan(&redirect) != nil || redirect != a.cockpitCallback {
+				return sql.ErrNoRows
+			}
+		}
 		if requested := r.PostForm.Get("scope"); requested != "" && requested != scope {
 			return problem{400, "invalid_scope"}
 		}
@@ -308,19 +339,24 @@ func (a *app) mcpRevoke(w http.ResponseWriter, r *http.Request) {
 }
 
 func revokeMCP(r *request) (any, error) {
+	return revokeConnections(r, false)
+}
+func revokeCockpit(r *request) (any, error) { return revokeConnections(r, true) }
+func revokeConnections(r *request, cockpit bool) (any, error) {
 	err := r.write(func(tx *sql.Tx) error {
-		if _, err := tx.Exec("delete from mcp_codes where uid=?", r.uid); err != nil {
+		if _, err := tx.Exec("delete from mcp_codes where uid=? and (scope=?)=?", r.uid, cockpitRead, cockpit); err != nil {
 			return err
 		}
-		_, err := tx.Exec("delete from mcp_tokens where uid=?", r.uid)
+		_, err := tx.Exec("delete from mcp_tokens where uid=? and (scope=?)=?", r.uid, cockpitRead, cockpit)
 		return err
 	})
 	return object{"ok": err == nil}, err
 }
 
 type mcpIdentity struct {
-	uid   int
-	write bool
+	uid     int
+	write   bool
+	cockpit bool
 }
 type mcpKey struct{}
 
@@ -331,8 +367,9 @@ func (a *app) mcpBearer(next http.Handler) http.HandlerFunc {
 		var scope string
 		var err error = sql.ErrNoRows
 		if len(header) == 2 && strings.EqualFold(header[0], "Bearer") && pkceText(header[1], 43, 43) {
-			err = a.db.QueryRowContext(r.Context(), "select uid,scope from mcp_tokens where access=? and expires>unixepoch()",
-				a.mcpCredentialHash(header[1])).Scan(&uid, &scope)
+			err = a.db.QueryRowContext(r.Context(), `select t.uid,t.scope from mcp_tokens t join mcp_clients c on c.id=t.client_id where t.access=? and t.expires>unixepoch()
+   and (t.scope!=? or (c.redirect=? and c.redirect!=''))`,
+				a.mcpCredentialHash(header[1]), cockpitRead, a.cockpitCallback).Scan(&uid, &scope)
 		}
 		if err != nil {
 			if !errors.Is(err, sql.ErrNoRows) {
@@ -343,7 +380,7 @@ func (a *app) mcpBearer(next http.Handler) http.HandlerFunc {
 			oauthError(w, 401, "unauthorized")
 			return
 		}
-		identity := mcpIdentity{uid: uid, write: scope == mcpRead+" "+mcpWrite}
+		identity := mcpIdentity{uid: uid, cockpit: scope == cockpitRead, write: scope == mcpRead+" "+mcpWrite}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), mcpKey{}, identity)))
 	}
 }

@@ -464,6 +464,11 @@ async function go(k) {
       await api("logout", { pushEndpoint: await pushEndpoint() });
       location.replace("/");
       return;
+    case "cockpit-revoke":
+      await api("cockpit/revoke", {});
+      await refresh();
+      toast = "Tagescockpit getrennt.";
+      break;
     case "mcp-revoke":
       await api("mcp/revoke", {});
       await refresh();

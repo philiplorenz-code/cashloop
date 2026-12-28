@@ -35,11 +35,14 @@ func (p pageInput) bounds() (int, int, error) {
 type toolMode struct {
 	write, destructive, external bool
 	meta                         mcp.Meta
+	cockpit                      bool
 }
 
 func registerTool[In any](a *app, server *mcp.Server, name, title, description string, mode toolMode, call func(context.Context, int, In) (object, error)) {
 	scopes := []string{mcpRead}
-	if mode.write {
+	if mode.cockpit {
+		scopes = []string{cockpitRead}
+	} else if mode.write {
 		scopes = append(scopes, mcpWrite)
 	}
 	meta := mcp.Meta{"securitySchemes": []object{{"type": "oauth2", "scopes": scopes}}}
@@ -52,7 +55,7 @@ func registerTool[In any](a *app, server *mcp.Server, name, title, description s
 		Meta:        meta,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input In) (*mcp.CallToolResult, object, error) {
 		identity, ok := ctx.Value(mcpKey{}).(mcpIdentity)
-		if !ok || (mode.write && !identity.write) {
+		if !ok || identity.cockpit != mode.cockpit || (mode.write && !identity.write) {
 			return &mcp.CallToolResult{
 				IsError: true,
 				Meta:    mcp.Meta{"mcp/www_authenticate": []string{`Bearer resource_metadata="` + a.origin + `/.well-known/oauth-protected-resource/mcp", error="insufficient_scope", error_description="Bitte Zugriff auf Cashloop freigeben", scope="` + strings.Join(scopes, " ") + `"`}},
@@ -83,7 +86,14 @@ func (a *app) mcpServer() http.Handler {
 	a.registerWorkspaceTools(server)
 	a.registerPlanningTools(server)
 	a.registerPolicyTools(server)
-	return mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
+	briefing := mcp.NewServer(&mcp.Implementation{Name: "cashloop-briefing", Version: "1.0.0"}, nil)
+	registerTool(a, briefing, "tagescockpit", "Tagesübersicht", "Vermögensänderung zum Vormonat in Cent und Anzahl heutiger Ausgänge ohne Umbuchungen.", toolMode{cockpit: true}, a.cockpitSummary)
+	return mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
+		if id, ok := r.Context().Value(mcpKey{}).(mcpIdentity); ok && id.cockpit {
+			return briefing
+		}
+		return server
+	}, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
 }
 
 func (a *app) callEndpoint(ctx context.Context, uid int, fn endpoint, body any, values map[string]string) (any, error) {
