@@ -37,4 +37,4 @@ Zwei getrennte Prüfungen mit Impeccable (Critique und Craft Floor), Playwright,
 - Beim ersten Entwurf überdeckte die Aktionsleiste Felder. Die überarbeitete Prüfung scrollt jedes Feld einzeln ins Sichtfeld und kontrolliert per Trefferprüfung, dass es bedienbar ist. Eine zweite Korrektur betraf zu kleine Kategoriezeilen am Tablet und umgebrochene Beträge beim Einblenden der Seitenleiste.
 - Die Layoutmatrix umfasst 29 Ansichten bei 15 Fenstergrößen von 320 bis 1440 Pixeln in zwei Browser-Engines. Hinzu kommen interaktive Prüfungen von Menüfokus, Browser-Zurück, Scrollposition, Rückkehr zur offenen Dauerauftragsgruppe, Weitergabe der Auswahl an Chat und Widget sowie der Bonzuordnung. Eine echte iOS-Bildschirmtastatur und VoiceOver waren nicht Teil der Prüfung.
 
-Die konkreten Bedienwege stehen im [Schnellstart](schnellstart.md). Die Testbefehle stehen in der [Projektanleitung](../README.md).
+Die konkreten Bedienwege stehen im [Schnellstart](schnellstart.md). Die Testbefehle stehen im [Handbuch](handbuch.md#tests).
