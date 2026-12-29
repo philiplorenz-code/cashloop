@@ -141,7 +141,9 @@ Für ältere Daten ergänzt der erneute Upload des identischen Finanzguru-Export
 
 ## iPhone und Betrieb
 
-Unter **Eingang → iPhone einrichten** findest du die signierte Vorlage „An Cashloop senden“, den Servernamen und deinen widerrufbaren Upload-Schlüssel. Der Kurzbefehl sendet ein Bonfoto oder eine XLSX-Datei aus dem iOS-Teilen-Menü direkt an Cashloop. Dafür muss das iPhone den Server über HTTPS erreichen.
+In der [iPhone-App](../ios/README.md) meldest du dich mit deinem Cashloop-Konto an und erreichst den Eingang über die untere Navigation. Aktiviere dort unter **Import am iPhone** die Teilen-Funktion. Danach startet **Teilen → Cashloop** den Import direkt aus Finanzguru, Fotos, Dateien oder Mail. Mehrere XLSX-Exporte, Bonfotos, Screenshots und einseitige PDF-Bons lassen sich gemeinsam teilen. Prüfe danach die erkannten Bons im Eingang.
+
+Im Browser findest du unter **Eingang → Import am iPhone** Server, widerrufbaren Upload-Schlüssel und die signierte Vorlage „An Cashloop senden“. Der Kurzbefehl unterstützt ein einzelnes Bonfoto oder eine XLSX-Datei. Beide Wege benötigen HTTPS.
 
 [Einrichtung und Fehlersuche](../shortcuts/README.md) · [Leere Kurzbefehl-Vorlage](../cashloop/static/An%20Cashloop%20senden.shortcut)
 

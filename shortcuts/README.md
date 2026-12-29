@@ -1,5 +1,7 @@
 # An Cashloop senden
 
+Für ein eigenes Cashloop-Symbol in der App-Reihe und mehrere Dateien pro Import gibt es die [native iPhone-App](../ios/README.md).
+
 Mit diesem Kurzbefehl gibst du **ein Bonfoto oder eine Finanzguru-XLSX** aus „Fotos“ oder „Dateien“ an Cashloop weiter. Eine native Cashloop-App ist dafür nicht nötig. Der Eintrag befindet sich in der Aktionsliste des iPhone-Teilen-Menüs. [Apple erklärt das Teilen mit Kurzbefehlen](https://support.apple.com/de-de/guide/shortcuts/apd163eb9f95/ios).
 
 ## 1. Verbindung prüfen

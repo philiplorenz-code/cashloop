@@ -64,7 +64,9 @@ func share(r *request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	_, err = upload(r)
+	if r.Method == "POST" {
+		_, err = upload(r)
+	}
 	return object{"ok": true}, err
 }
 
@@ -175,13 +177,15 @@ func addMissingDetails(tx *sql.Tx, uid int, raw []byte) (string, error) {
 func (a *app) importExcel(uid int, raw []byte) (object, error) {
 	key := fileHash(raw)
 	info := "Dieser Export wurde bereits importiert."
+	var count, added int
+	var duplicate bool
 	err := a.write(func(tx *sql.Tx) error {
-		var duplicate bool
-		if e := tx.QueryRow("select exists(select 1 from imports where uid=? and id=?)", uid, key).Scan(&duplicate); e != nil {
-			return e
+		err := tx.QueryRow("select count from imports where uid=? and id=?", uid, key).Scan(&count)
+		if err != nil && err != sql.ErrNoRows {
+			return err
 		}
+		duplicate = err == nil
 		if duplicate {
-			var err error
 			info, err = addMissingDetails(tx, uid, raw)
 			if err != nil {
 				return err
@@ -204,7 +208,6 @@ func (a *app) importExcel(uid int, raw []byte) (object, error) {
 			return e
 		}
 		defer details.Close()
-		count := 0
 		e = workbook(raw, func(b booking) error {
 			count++
 			_, err := stmt.Exec(uid, b.id, b.day, b.acct, b.account, b.amount, b.balance, b.party, b.category, b.transfer, b.parent)
@@ -239,7 +242,6 @@ func (a *app) importExcel(uid int, raw []byte) (object, error) {
 		if e = autoMatchReceipts(tx, uid); e != nil {
 			return e
 		}
-		var added int
 		if e = tx.QueryRow("select count(*) from bookings where uid=? and rowid>?", uid, last).Scan(&added); e != nil {
 			return e
 		}
@@ -250,5 +252,20 @@ func (a *app) importExcel(uid int, raw []byte) (object, error) {
 		}
 		return queueImportPush(tx, uid)
 	})
+	outcome := "committed"
+	var invalidFile problem
+	switch {
+	case errors.As(err, &invalidFile) && invalidFile.status == 400:
+		outcome = "rejected"
+	case err != nil:
+		outcome = "failed"
+	case duplicate:
+		outcome = "duplicate"
+		a.metrics.rows.WithLabelValues("duplicate").Add(float64(count))
+	default:
+		a.metrics.rows.WithLabelValues("new").Add(float64(added))
+		a.metrics.rows.WithLabelValues("existing").Add(float64(count - added))
+	}
+	a.metrics.excel.WithLabelValues(outcome).Inc()
 	return object{"info": info}, err
 }

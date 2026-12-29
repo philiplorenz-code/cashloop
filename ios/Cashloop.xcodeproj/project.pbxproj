@@ -1,0 +1,480 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		084A34A069A45D4511B51337 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D09253B26F0CAEB1309D378 /* Foundation.framework */; };
+		3BBBDD6C844EE5E491DC1982 /* CashloopApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4895CD41CA54AF53607EF7AC /* CashloopApp.swift */; };
+		48C60AC64C3C6FC394D260A8 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ABCB050C29714AAEB783285 /* Connection.swift */; };
+		58C5818B8E72C14A08ACB49F /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ABCB050C29714AAEB783285 /* Connection.swift */; };
+		66CA3BEB746C256A62F92F80 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E919FF04D667CB67560144 /* ShareViewController.swift */; };
+		7D112ED79697FBC2EB11EA3C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC544E420547B7AB788447AB /* Assets.xcassets */; };
+		FAB05666447A324CF9E59F0A /* Phone.css in Resources */ = {isa = PBXBuildFile; fileRef = 2B95013DD799174CE6F18A29 /* Phone.css */; };
+		CD77831878C14539CCBF2484 /* Attachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = C29C3244DC2CF73AE92E1960 /* Attachment.swift */; };
+		D5691ECDA60F16BBEDE74242 /* ImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C75FAB7CC44195DA899916D /* ImportView.swift */; };
+		E386AA7E1D506DEBEF6C9911 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7D09253B26F0CAEB1309D378 /* Foundation.framework */; };
+		E86FF7C4882FF80F3397D7BD /* Share.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 9CCD639B32CFB4C0CE8C85FA /* Share.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C13976AFBBFBBEB640538152 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C6936EC9F3E79F361B106F4A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B6F586692E7A5D9A4BD9DFA6;
+			remoteInfo = Share;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FE7DE3C925F8774BC0362927 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E86FF7C4882FF80F3397D7BD /* Share.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		080585B1D6378EE76EAD8A3E /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		09B29CA970E1A43126CC350C /* Upload.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Upload.entitlements; sourceTree = "<group>"; };
+		29C355D187E9ABB7CB7CBE15 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4895CD41CA54AF53607EF7AC /* CashloopApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CashloopApp.swift; sourceTree = "<group>"; };
+		5ABCB050C29714AAEB783285 /* Connection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
+		7D09253B26F0CAEB1309D378 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		8C75FAB7CC44195DA899916D /* ImportView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ImportView.swift; sourceTree = "<group>"; };
+		9CCD639B32CFB4C0CE8C85FA /* Share.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Share.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC544E420547B7AB788447AB /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2B95013DD799174CE6F18A29 /* Phone.css */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.css; path = Phone.css; sourceTree = "<group>"; };
+		C29C3244DC2CF73AE92E1960 /* Attachment.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Attachment.swift; sourceTree = "<group>"; };
+		F7AC8F34C2605300D680B014 /* Cashloop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cashloop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F8E919FF04D667CB67560144 /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		56475F950966E501B35FBB9D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E386AA7E1D506DEBEF6C9911 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70EBE1D954304E1E2CFEE182 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				084A34A069A45D4511B51337 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5D627587469BA5FC2BBDBA78 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F7AC8F34C2605300D680B014 /* Cashloop.app */,
+				9CCD639B32CFB4C0CE8C85FA /* Share.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5EA790982A8539D734B92BFA /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5ABCB050C29714AAEB783285 /* Connection.swift */,
+				09B29CA970E1A43126CC350C /* Upload.entitlements */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		60032D01FACDAA8221600399 /* Share */ = {
+			isa = PBXGroup;
+			children = (
+				29C355D187E9ABB7CB7CBE15 /* Info.plist */,
+				C29C3244DC2CF73AE92E1960 /* Attachment.swift */,
+				8C75FAB7CC44195DA899916D /* ImportView.swift */,
+				F8E919FF04D667CB67560144 /* ShareViewController.swift */,
+			);
+			name = Share;
+			path = Share;
+			sourceTree = "<group>";
+		};
+		74F6AA90AF02516CCAA19F4D = {
+			isa = PBXGroup;
+			children = (
+				5D627587469BA5FC2BBDBA78 /* Products */,
+				97A9B66140230CB6BE8D13B5 /* Frameworks */,
+				5EA790982A8539D734B92BFA /* Shared */,
+				B8EE9827DF811D5A04F8B943 /* Cashloop */,
+				60032D01FACDAA8221600399 /* Share */,
+			);
+			sourceTree = "<group>";
+		};
+		97A9B66140230CB6BE8D13B5 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				D57C1A4AC52B4F54819659C2 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		B8EE9827DF811D5A04F8B943 /* Cashloop */ = {
+			isa = PBXGroup;
+			children = (
+				080585B1D6378EE76EAD8A3E /* Info.plist */,
+				4895CD41CA54AF53607EF7AC /* CashloopApp.swift */,
+				BC544E420547B7AB788447AB /* Assets.xcassets */,
+				2B95013DD799174CE6F18A29 /* Phone.css */,
+			);
+			name = Cashloop;
+			path = Cashloop;
+			sourceTree = "<group>";
+		};
+		D57C1A4AC52B4F54819659C2 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				7D09253B26F0CAEB1309D378 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4357B68EFFC92447E8C4BAB9 /* Cashloop */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EDFC6816B42BD1E6F2CAE66F /* Build configuration list for PBXNativeTarget "Cashloop" */;
+			buildPhases = (
+				A2B39CA8CF4F67A42B399CCB /* Sources */,
+				56475F950966E501B35FBB9D /* Frameworks */,
+				1FB8F426F8371D8EDCFF4A21 /* Resources */,
+				FE7DE3C925F8774BC0362927 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4BA05F5BE306A2E158639B5F /* PBXTargetDependency */,
+			);
+			name = Cashloop;
+			productName = Cashloop;
+			productReference = F7AC8F34C2605300D680B014 /* Cashloop.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B6F586692E7A5D9A4BD9DFA6 /* Share */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7CF5D94648167C62DB179B95 /* Build configuration list for PBXNativeTarget "Share" */;
+			buildPhases = (
+				3719B99729DD55B52542F023 /* Sources */,
+				70EBE1D954304E1E2CFEE182 /* Frameworks */,
+				6763F16C507EEE08D7F7D781 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Share;
+			productName = Share;
+			productReference = 9CCD639B32CFB4C0CE8C85FA /* Share.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C6936EC9F3E79F361B106F4A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 876BD9D8DD5E9B29A56CD4B3 /* Build configuration list for PBXProject "Cashloop" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				de,
+				Base,
+			);
+			mainGroup = 74F6AA90AF02516CCAA19F4D;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 100;
+			productRefGroup = 5D627587469BA5FC2BBDBA78 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4357B68EFFC92447E8C4BAB9 /* Cashloop */,
+				B6F586692E7A5D9A4BD9DFA6 /* Share */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1FB8F426F8371D8EDCFF4A21 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D112ED79697FBC2EB11EA3C /* Assets.xcassets in Resources */,
+				FAB05666447A324CF9E59F0A /* Phone.css in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6763F16C507EEE08D7F7D781 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3719B99729DD55B52542F023 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				48C60AC64C3C6FC394D260A8 /* Connection.swift in Sources */,
+				CD77831878C14539CCBF2484 /* Attachment.swift in Sources */,
+				D5691ECDA60F16BBEDE74242 /* ImportView.swift in Sources */,
+				66CA3BEB746C256A62F92F80 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A2B39CA8CF4F67A42B399CCB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				58C5818B8E72C14A08ACB49F /* Connection.swift in Sources */,
+				3BBBDD6C844EE5E491DC1982 /* CashloopApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4BA05F5BE306A2E158639B5F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Share;
+			target = B6F586692E7A5D9A4BD9DFA6 /* Share */;
+			targetProxy = C13976AFBBFBBEB640538152 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		63A29782EE13520BA6F9CC89 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = Share/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CASHLOOP_ID).share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		6ED91F649FC5F5BF139EEA83 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Cashloop/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CASHLOOP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		6FB296181F39238729DE0D94 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CASHLOOP_ID = com.philiplorenz.cashloop;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Upload.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A11D299E020F33DD61F929B8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Cashloop/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CASHLOOP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		BDA49719351C16E6FDD44EED /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CASHLOOP_ID = com.philiplorenz.cashloop;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Upload.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		EEB08067DF1C13871CE002A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = Share/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(CASHLOOP_ID).share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7CF5D94648167C62DB179B95 /* Build configuration list for PBXNativeTarget "Share" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				63A29782EE13520BA6F9CC89 /* Release */,
+				EEB08067DF1C13871CE002A0 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		876BD9D8DD5E9B29A56CD4B3 /* Build configuration list for PBXProject "Cashloop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6FB296181F39238729DE0D94 /* Debug */,
+				BDA49719351C16E6FDD44EED /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EDFC6816B42BD1E6F2CAE66F /* Build configuration list for PBXNativeTarget "Cashloop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A11D299E020F33DD61F929B8 /* Release */,
+				6ED91F649FC5F5BF139EEA83 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C6936EC9F3E79F361B106F4A /* Project object */;
+}

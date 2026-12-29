@@ -29,6 +29,7 @@ func TestPrivateMetrics(t *testing.T) {
 		return rec.Body.String()
 	}
 	check(h, "GET", "/health", 200)
+	check(h, "GET", "/live", 204)
 	if buf.Len() != 0 {
 		t.Fatal("probe noise")
 	}
@@ -37,6 +38,7 @@ func TestPrivateMetrics(t *testing.T) {
 	check(h, "GET", "/ical/private-link.ics", 404)
 	check(h, "GET", "/unknown/private-id", 404)
 	check(h, "POST", "/api/import", 401)
+	check(h, "GET", "/api/share/check", 401)
 	check(c.metrics.http(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic("private-panic") })), "GET", "/", 500)
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
@@ -66,4 +68,52 @@ func TestPrivateMetrics(t *testing.T) {
 			t.Error("log format")
 		}
 	}
+}
+
+func TestProbeDatabaseOutage(t *testing.T) {
+	c := setup(t)
+	c.db.Close()
+	c.call("/live", nil, 204)
+	c.call("/health", nil, 500)
+}
+
+func (c *client) expectMetrics(want ...string) {
+	c.Helper()
+	rec := httptest.NewRecorder()
+	c.metrics.handler().ServeHTTP(rec, httptest.NewRequest("GET", "/metrics", nil))
+	for _, line := range want {
+		if !strings.Contains(rec.Body.String(), "\n"+line+"\n") {
+			c.Errorf("missing metric %s", line)
+		}
+	}
+}
+
+func TestAIUsage(t *testing.T) {
+	c := setup(t)
+	c.signup("test", "", 200)
+	if err := c.save(c.db, 1, "ai", config{Access: token()}); err != nil {
+		t.Fatal(err)
+	}
+	old := remote.Transport
+	t.Cleanup(func() { remote.Transport = old })
+	remote.Transport = marketTransport(func(req *http.Request) string {
+		var body object
+		if json.NewDecoder(req.Body).Decode(&body) != nil || body["max_output_tokens"] != float64(4096) {
+			t.Fatal("missing output cap")
+		}
+		return `data: {"type":"response.output_text.delta","delta":"ok"}
+data: {"type":"response.completed","response":{"usage":{"input_tokens":17,"output_tokens":2}}}
+`
+	})
+	c.call("/api/ask", object{}, 200)
+	remote.Transport = marketTransport(func(*http.Request) string { return "" })
+	c.call("/api/ask", object{}, 400)
+	for _, budget := range []string{"calls=5", "calls=1,daily=50"} {
+		if _, err := c.db.Exec("update ai_budget set minute=unixepoch()/60," + budget); err != nil {
+			t.Fatal(err)
+		}
+		c.call("/api/ask", object{}, 429)
+	}
+	c.expectMetrics(`cashloop_ai_requests_total{outcome="success"} 1`, `cashloop_ai_requests_total{outcome="failed"} 1`, `cashloop_ai_requests_total{outcome="limited"} 2`,
+		`cashloop_ai_tokens_total{direction="input"} 17`, `cashloop_ai_tokens_total{direction="output"} 2`)
 }

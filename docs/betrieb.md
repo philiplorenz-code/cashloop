@@ -58,3 +58,11 @@ helm template cashloop deploy/cashloop --set image=registry.example.invalid/cash
 ```
 
 Das Chart enthält weder Ingress noch Zertifikate oder Registry-Zugangsdaten. Die App wurde lokal mit Docker getestet. Eine Installation im Zielcluster und ein Restore-Test dort stehen aus.
+
+## Abnahme vor dem Versionswechsel
+
+`GET /live` antwortet mit HTTP 204, solange der Webprozess Anfragen annimmt. `GET /health` prüft zusätzlich den Zugriff auf die Benutzertabelle und liefert bei Erfolg HTTP 200. Erst ein Image mit beiden Endpunkten bereitstellen, dann die Liveness-Probe auf `/live` umstellen. Beim Rückbau Image und passende Probe gemeinsam zurücksetzen. Vor einem Schemawechsel eine konsistente Kopie behalten.
+
+Mit `(cd cashloop && go test -count=1 -run '^TestRestore$')` eine isolierte Wiederherstellung mit Testdaten ausführen. Die Probe erstellt eine SQLite-Kopie, übernimmt die Schlüsseldatei und prüft Integrität, Entschlüsselung, Anmeldung, Buchungen und erneuten Import. Sie kontaktiert keine externe Integration.
+
+Eine echte Sicherung separat in einem leeren, verschlüsselten Arbeitsbereich ohne ausgehende Netzwerkverbindung prüfen. Vor dem Start Schlüssel und Datenbank zusammen wiederherstellen. Mit einem berechtigten Testkonto anmelden, eine bekannte Buchung und den zugehörigen Beleg prüfen. Nur Zeitpunkt, Stand der Sicherung und Ergebnis protokollieren. Die Testkopie anschließend entfernen. Eine erfolgreiche synthetische Probe sagt nichts über das Alter oder die Lesbarkeit der letzten externen Sicherung aus.

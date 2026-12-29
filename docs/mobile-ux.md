@@ -38,3 +38,11 @@ Zwei getrennte Prüfungen mit Impeccable (Critique und Craft Floor), Playwright,
 - Die Layoutmatrix umfasst 29 Ansichten bei 15 Fenstergrößen von 320 bis 1440 Pixeln in zwei Browser-Engines. Hinzu kommen interaktive Prüfungen von Menüfokus, Browser-Zurück, Scrollposition, Rückkehr zur offenen Dauerauftragsgruppe, Weitergabe der Auswahl an Chat und Widget sowie der Bonzuordnung. Eine echte iOS-Bildschirmtastatur und VoiceOver waren nicht Teil der Prüfung.
 
 Die konkreten Bedienwege stehen im [Schnellstart](schnellstart.md). Die Testbefehle stehen im [Handbuch](handbuch.md#tests).
+
+## iPhone-App · Abnahme auf dem 15 Pro
+
+- Die App überlässt die Abstände zu Dynamic Island, Seitenrändern und Home-Indikator iOS. Die Webansicht verwendet die verbleibende Fläche in beiden Ausrichtungen.
+- Die fünf Hauptziele bleiben unten erreichbar. Im Querformat stehen Symbol und Name nebeneinander. Auswahl und Tastaturfokus bleiben unterscheidbar.
+- Die Anmeldung zeigt Server, Anmeldeaktion und Fehlermeldungen auch mit wenig Platz. Eingabefelder verwenden mindestens 16 Punkt, die primären Touchflächen mindestens 44 Punkt Höhe.
+- Bei geöffneter Bildschirmtastatur weicht die untere Navigation den Eingabefeldern. Nach dem Schließen ist sie wieder sichtbar. Pinch-Zoom bleibt möglich.
+- Im Eingang bleiben Dateiauswahl, lange Dateinamen, Import und die Kassenzettel ohne seitliches Scrollen erreichbar. Tests verwenden synthetische Daten.

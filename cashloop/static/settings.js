@@ -119,24 +119,27 @@ function phone() {
     ? `<div class="copy-field">
       ${copy("share-key", "Schlüssel kopieren")}
       <details><summary>Schlüssel anzeigen</summary><code id="share-key">${esc(profileKey)}</code></details>
-    </div>${noted("Nur jetzt verfügbar. Lass diese Seite geöffnet, bis du den Schlüssel im Kurzbefehl eingefügt hast.")}`
+    </div>${noted("Nur jetzt verfügbar. Lass diese Seite geöffnet, bis du den Schlüssel in der App oder im Kurzbefehl eingefügt hast.")}`
     : "";
   return (
     head("iPhone-Import", B("inbox", "Zum Eingang", "link")) +
     block(
       `<h2>An Cashloop senden</h2>
-      <p class="gap">Teile ein Bonfoto oder eine Finanzguru-Datei direkt aus Fotos oder Dateien. Dein iPhone muss den Server über HTTPS erreichen.</p>
+      <p class="gap">Teile Finanzguru-Exporte und Kassenzettel direkt mit Cashloop. Dein iPhone muss diesen Server über HTTPS erreichen.</p>
       <h3>1. Server übernehmen</h3>${server}
       <h3>2. Upload-Schlüssel bereitlegen</h3>
       <p>Der Schlüssel erlaubt nur Uploads. Ein neuer Schlüssel ersetzt den bisherigen auf allen Geräten.</p>
       ${secret}
       ${actions(!profileKey ? B("access:create", state.upload ? "Schlüssel ersetzen" : "Schlüssel erzeugen", "primary") : "", state.upload ? B("access:disable", "Schlüssel sperren", "link") : "")}
-      <h3>3. Kurzbefehl hinzufügen</h3>
+      <h3>3. Cashloop als App-Ziel</h3>
+      <p>Melde dich in der Cashloop-App an. Öffne dort „Eingang → Import am iPhone“. Tippe auf „Teilen aktivieren“ oder füge deinen vorhandenen Schlüssel ein. Wähle anschließend im Teilen-Menü „Cashloop“. Der Import startet sofort.</p>
+      ${noted("Die native iPhone-App mit Share Extension wird über Xcode installiert. Die Web-App allein hat kein App-Symbol im Teilen-Menü.")}
+      <p>Teile Finanzguru-XLSX, Bonfotos, Screenshots oder einseitige PDF-Bons bis je 16 MiB. Unter „Mehr → Bearbeiten“ kannst du Cashloop als Favoriten hinzufügen.</p>
+      <h3>Alternative ohne native App</h3>
       <p>Öffne die geladene Datei in „Kurzbefehle“. Trage im ersten Feld den Server mit Port und im zweiten den Schlüssel ein. Wechsle zum Kopieren zurück zu dieser Seite.</p>
       <a class="shortcut-download" href="/iphone.shortcut" download="An Cashloop senden.shortcut">Kurzbefehl laden ${icon("inbox")}</a>
       ${noted("Nur die leere Vorlage weitergeben. Der eingerichtete Kurzbefehl enthält deinen persönlichen Schlüssel.")}
-      <h3>4. Eine Datei teilen</h3>
-      <p>Wähle ein Bild oder eine XLSX-Datei bis 16 MiB. Tippe auf „Teilen“ und dann auf „An Cashloop senden“. Erlaube den Zugriff auf deinen Server und prüfe das Ergebnis im Eingang.</p>
+      <p>Wähle ein einzelnes Bild oder eine XLSX-Datei bis 16 MiB. Tippe auf „Teilen“ und dann auf „An Cashloop senden“. Erlaube den Zugriff auf deinen Server und prüfe das Ergebnis im Eingang.</p>
       <details class="gap"><summary>Wenn der Upload nicht klappt</summary>
       <p>Öffne Cashloop in Safari. Prüfe WLAN und Zertifikat. Falls die Einrichtung keine Fragen angezeigt hat, trage die beiden Werte direkt in den ersten zwei Textaktionen ein. Beim Server „https://“ weglassen und beim Schlüssel „Bearer“ weglassen.</p>
       </details><p role="status" id="copy-status"></p>`,

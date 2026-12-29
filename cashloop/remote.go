@@ -152,7 +152,7 @@ func (r *request) respond(instructions, input string) (object, error) {
 	if ai.Access == "" {
 		return nil, bad("ChatGPT zuerst verbinden.")
 	}
-	payload, err := json.Marshal(object{"model": ai.Model, "store": false, "stream": true, "instructions": instructions, "input": input})
+	payload, err := json.Marshal(object{"model": ai.Model, "store": false, "stream": true, "max_output_tokens": 4096, "instructions": instructions, "input": input})
 	if err != nil {
 		return nil, err
 	}
@@ -163,6 +163,25 @@ func (r *request) respond(instructions, input string) (object, error) {
 	req.Header.Set("Authorization", "Bearer "+ai.Access)
 	req.Header.Set("Content-Type", "application/json")
 	failure := bad("Keine Antwort. Freigabe, Modell oder Abo-Limit prüfen und ggf. erneut verbinden.")
+	// Reserve before dispatch so concurrent requests and interrupted streams count.
+	outcome := "failed"
+	defer func() { r.metrics.ai.WithLabelValues(outcome).Inc() }()
+	result, err := r.db.ExecContext(r.Context(), `insert into ai_budget values(?,unixepoch()/60,1,1)
+        on conflict(uid) do update set minute=excluded.minute,
+        calls=case when minute=excluded.minute then calls+1 else 1 end,
+        daily=case when minute/1440=excluded.minute/1440 then daily+1 else 1 end
+        where (minute<>excluded.minute or calls<5) and (minute/1440<>excluded.minute/1440 or daily<50)`, r.uid)
+	if err != nil {
+		return nil, err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return nil, err
+	}
+	if n == 0 {
+		outcome = "limited"
+		return nil, problem{429, "KI-Limit erreicht (5 pro Minute, 50 pro UTC-Tag). Bitte später erneut versuchen."}
+	}
 	resp, err := remote.Do(req)
 	if err != nil {
 		return nil, failure
@@ -179,14 +198,30 @@ func (r *request) respond(instructions, input string) (object, error) {
 		if !ok {
 			continue
 		}
-		var event struct{ Type, Delta string }
+		var event struct {
+			Type, Delta string
+			Response    struct {
+				Usage *struct {
+					Input  int64 `json:"input_tokens"`
+					Output int64 `json:"output_tokens"`
+				}
+			}
+		}
 		if json.Unmarshal([]byte(line), &event) != nil {
 			continue
 		}
 		if event.Type == "response.output_text.delta" {
 			text.WriteString(event.Delta)
 		}
-		if event.Type == "response.completed" && text.Len() > 0 {
+		if event.Type == "response.completed" || event.Type == "response.incomplete" || event.Type == "response.failed" {
+			if u := event.Response.Usage; u != nil && u.Input >= 0 && u.Output >= 0 {
+				r.metrics.tokens.WithLabelValues("input").Add(float64(u.Input))
+				r.metrics.tokens.WithLabelValues("output").Add(float64(u.Output))
+			}
+			if event.Type != "response.completed" || text.Len() == 0 {
+				return nil, failure
+			}
+			outcome = "success"
 			return object{"text": text.String()}, nil
 		}
 	}

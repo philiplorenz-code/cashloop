@@ -6,9 +6,9 @@
 
 Eine Installation unterstützt mehrere Personen. Vorschlag für den Start ist eine Anmeldung auf Einladung mit eigenem, getrenntem Datenbestand je Person. Ein gemeinsamer Haushalt wäre eine spätere explizite Freigabe. Datenzugriff, Dateien, Cache, geplante Jobs, Suchindex, E-Mail, Paperless und OAuth-Verbindungen hängen am angemeldeten Konto. Tests müssen auch den Zugriff über kopierte Links ausschließen.
 
-Für das private iPhone ist die erste Variante eine Webapp mit Kurzbefehl im Teilen-Menü. Für einen eigenen Eintrag in der App-Reihe ist eine iOS-App mit Erweiterung vorgesehen. [Beide Abläufe im Entwurf](../design/README.md).
+Die [iPhone-App mit Erweiterung](../ios/README.md) erscheint in der App-Reihe des Teilen-Menüs. Für die Webapp gibt es außerdem einen [Kurzbefehl](../shortcuts/README.md) in der Aktionsliste.
 
-Web-Upload, Kurzbefehl und [iOS Share Extension](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/Share.html) bedienen denselben Eingang. Die Extension ist ein kleines Zusatzmodul der iOS-App. Nach „Teilen → Cashloop“ prüft sie Dateityp und Zielkonto, übernimmt die Datei und meldet den Status. Import und Erkennung laufen getrennt davon. Fehlschläge bleiben sichtbar und wiederholbar. Auf dem Gerät Fotos, Dateien, XLSX direkt aus Finanzguru und Netzabbrüche testen.
+Web-Upload, Kurzbefehl und [iOS Share Extension](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/Share.html) bedienen denselben Eingang. Die Extension ist ein kleines Zusatzmodul der iOS-App. Nach „Teilen → Cashloop“ prüft sie Dateityp und Zielkonto, übernimmt die Datei und meldet den Status. Die Erweiterung wartet auf die Bestätigung des Servers einschließlich der Bonerkennung. Fehlschläge bleiben im offenen Teilen-Fenster sichtbar und wiederholbar. Auf dem Gerät Fotos, Dateien, XLSX direkt aus Finanzguru und Netzabbrüche testen.
 
 ## 2 · Startseite mit Widgets und gemeinsamen Abfragen
 
@@ -22,7 +22,7 @@ Web-Upload, Kurzbefehl und [iOS Share Extension](https://developer.apple.com/lib
 
 Im Profil unter „Verbindungen → ChatGPT“ startet jede Person OAuth selbst und kann die Verbindung trennen. Keine manuelle Schlüsselpflege oder Nutzer-Tokens in Umgebungsvariablen. Anmeldung in Cashloop bleibt unabhängig. Vor Freigabe zeigen, welche Daten geteilt werden. Bei fehlender Berechtigung, Widerruf oder erreichtem Limit den Zustand erklären und keinen kostenpflichtigen Ersatz einschalten.
 
-**Offene Machbarkeit vor Implementierung** · Laut [OpenAI Quickstart](https://developers.openai.com/siwc/quickstart) benötigen KI-Anfragen neben der Identität eine Berechtigung für die Responses API und geeignete Konten. Private Clients sind nur ausgewählt zugelassen. Für die [offene bzw. lokale Variante](https://developers.openai.com/siwc/token-sharing-open-source) ist die konkrete Zulässigkeit zu prüfen. Der [dokumentierte direkte Ablauf](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) verwendet eine lokale Rückleitung auf dem Gerät mit dem Browser. Das ist bei einem entfernten Backend ein eigener [Einrichtungsschritt](https://developers.openai.com/siwc/token-sharing-open-source/self-hosted-vms). Web und iPhone mit fiktiven Daten separat erproben. Kein Wechsel der Repo-Sichtbarkeit vorgesehen. Automatische Berichte und Sparhinweise funktionieren aus berechneten Werten ohne Chat-Zugriff.
+**Stand und Freigabe** · Der lokale OAuth-Ablauf und die Anfrage an die Responses API sind implementiert. Die Freigabe für die konkrete Installation muss separat geprüft werden. · Laut [OpenAI Quickstart](https://developers.openai.com/siwc/quickstart) benötigen KI-Anfragen neben der Identität eine Berechtigung für die Responses API und geeignete Konten. Private Clients sind nur ausgewählt zugelassen. Für die [offene bzw. lokale Variante](https://developers.openai.com/siwc/token-sharing-open-source) ist die konkrete Zulässigkeit zu prüfen. Der [dokumentierte direkte Ablauf](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) verwendet eine lokale Rückleitung auf dem Gerät mit dem Browser. Das ist bei einem entfernten Backend ein eigener [Einrichtungsschritt](https://developers.openai.com/siwc/token-sharing-open-source/self-hosted-vms). Web und iPhone mit fiktiven Daten separat erproben. Kein Wechsel der Repo-Sichtbarkeit vorgesehen. Automatische Berichte und Sparhinweise funktionieren aus berechneten Werten ohne Chat-Zugriff.
 
 ## 3 · Einkäufe und Empfehlungen
 
@@ -36,7 +36,7 @@ Ausgaben und Einnahmen nach Kunden, Lieferanten und privater oder geschäftliche
 
 In der Analyse die kommenden Monate vorsichtig und erwartbar darstellen. Wiederkehrende Abbuchungen, Fälligkeiten, schwankende Geschäftseinnahmen, Rücklagen und Mindestpuffer offenlegen. Bei unzureichender Historie fehlende Annahmen anfragen. Wünsche mit Preis, Priorität, Termin und Folgekosten nacheinander einsetzen. Für jeden Wunsch den frühesten finanzierbaren Monat oder die verbleibende Lücke zeigen. Eine Simulation verändert weder Kontostand noch Buchungen.
 
-[Paperless-ngx](paperless.md) ist eine geplante Dokumentenquelle. Der Betrieb bleibt ohne eingerichtete Instanz möglich.
+[Paperless-ngx](paperless.md) ist als optionale, nur lesende Dokumentenquelle angebunden. Der Betrieb bleibt ohne eingerichtete Instanz möglich.
 
 ## 5 · Monats- und Jahresrückblicke und E-Mail
 

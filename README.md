@@ -29,6 +29,10 @@
 
 </details>
 
+## Aufbau
+
+Der [Go-Dienst](cashloop/) liefert die Weboberfläche aus und speichert Buchungen, Belege und Einstellungen in SQLite. Die [iPhone-App](ios/) verwendet dieselbe Oberfläche und teilt Dateien über eine eigene Erweiterung. Docker Compose baut die benötigten Werkzeuge für Bilder, PDF und Texterkennung mit ein. Für den lokalen Einstieg reichen Git und Docker mit Compose. Externe Konten sind optional.
+
 ## Lokal ausprobieren
 
 ```sh
@@ -39,4 +43,12 @@ docker compose up -d --build --wait
 
 [Cashloop öffnen](http://127.0.0.1:8787/) und das erste Konto einrichten, bevor andere Zugriff erhalten. Unter **Eingang** einen Finanzguru-Export hochladen oder unter **Konten** einen Kontostand eintragen.
 
-[macOS](docs/handbuch.md#auf-dem-mac-starten) · [iPhone](shortcuts/README.md) · [ChatGPT](docs/mcp.md) · [Betrieb und Backups](docs/betrieb.md) · [Helm](deploy/cashloop) · [Monitoring](docs/monitoring.md) · [Tests](docs/handbuch.md#tests)
+[macOS](docs/handbuch.md#auf-dem-mac-starten) · [iPhone](ios/README.md) · [Kurzbefehl](shortcuts/README.md) · [ChatGPT](docs/mcp.md) · [Betrieb und Backups](docs/betrieb.md) · [Helm](deploy/cashloop) · [Monitoring](docs/monitoring.md) · [Tests](docs/handbuch.md#tests)
+
+Bei erfolgreichem Start liefert `curl -fsS http://127.0.0.1:8787/health` HTTP 200 und `{"ok":true}`. Mit `docker compose stop` anhalten und mit `docker compose start` fortsetzen. Das Datenvolume bleibt erhalten.
+
+## Entwicklung und Auslieferung
+
+Vor einem Beitrag im Ordner [cashloop](cashloop/) mit der [angegebenen Go-Version](cashloop/go.mod), aktiviertem CGO und C-Compiler `go test ./... && go vet ./...` ausführen. Änderungen mit synthetischen Testdaten und einem reproduzierbaren Fehlerfall als Pull Request einreichen.
+
+Der [Workflow](.github/workflows/image.yml) prüft Go, Helm, Browser und iOS. Nach erfolgreichen Prüfungen auf `main` veröffentlicht er ein Image für AMD64 und ARM64 mit Commit-Tag. Das Deployment ist ein eigener Schritt. [Betriebsabnahme und Restore](docs/betrieb.md#abnahme-vor-dem-versionswechsel) · [Metriken, Störungen und Abschalten der Telemetrie](docs/monitoring.md)

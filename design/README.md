@@ -24,7 +24,7 @@
 
 Für den ersten Importversuch ist eine Webapp mit einem einmalig eingerichteten [Kurzbefehl im Teilen-Menü](https://support.apple.com/en-gb/guide/shortcuts/apd163eb9f95/9.0/ios/26) vorgesehen. Die Aktion [Inhalte von URL abrufen](https://support.apple.com/de-at/guide/shortcuts/apd58d46713f/ios) kann Dateien an den späteren Upload-Endpunkt übermitteln. Die Oberfläche allein kann sich unter iOS derzeit [nicht als Web Share Target registrieren](https://bugs.webkit.org/show_bug.cgi?id=194593).
 
-Für den eigenen App-Eintrag ist eine [Share Extension in einer iOS-App](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/ExtensionCreation.html) vorgesehen. Das [SwiftUI-Modul](ios/Sources/CashloopViews/ImportPreview.swift) bildet die Ansichten für Übergabe, Eingang, Belegpositionen, Codewort und XLSX-Status mit Beispieldateien ab. In Xcode das Paket öffnen und die Vorschau von CashloopImportPreview wählen. Das Paket enthält weder eine installierbare App noch ein registriertes Extension-Target. Auf dem Gerät steht der Test mit Fotos, Dateien und dem tatsächlichen Finanzguru-Export aus.
+Die [installierbare iPhone-App mit Share Extension](../ios/README.md) liegt außerhalb des Entwurfs. Das [SwiftUI-Modul](ios/Sources/CashloopViews/ImportPreview.swift) bildet die Ansichten für Übergabe, Eingang, Belegpositionen, Codewort und XLSX-Status mit Beispieldateien ab. In Xcode das Paket öffnen und die Vorschau von CashloopImportPreview wählen. Das Paket enthält weder eine installierbare App noch ein registriertes Extension-Target. Auf dem Gerät steht der Test mit Fotos, Dateien und dem tatsächlichen Finanzguru-Export aus.
 
 ## Reproduzierbare Tests
 

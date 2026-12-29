@@ -272,6 +272,7 @@ func (a *app) routes() http.Handler {
 	handle("POST /api/push/{action}", true, pushDevice)
 	handle("POST /api/login", false, login)
 	handle("POST /api/logout", false, logout)
+	handle("GET /api/share/check", false, share)
 	handle("POST /api/share", false, share)
 	handle("POST /api/access/{action}", true, access)
 	handle("POST /api/mcp/revoke", true, revokeMCP)
@@ -315,6 +316,10 @@ func (a *app) routes() http.Handler {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		if r.URL.Path == "/live" && r.Method == "GET" {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
 		if r.URL.Path != "/health" {
 			site, ok := a.origins[r.Host]
 			if !ok {

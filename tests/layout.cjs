@@ -427,13 +427,35 @@ async function mobileJourney(p) {
   await go("market-tab:entries");
   await go("home");
 }
+async function phoneLayout(p) {
+  await p.addStyleTag({ path: join(__dirname, "../ios/Cashloop/Phone.css") });
+  for (const [width, height] of [[393, 759], [734, 372], [852, 393]]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => {
+      page = "inbox";
+      render();
+      document.querySelector("#upload-filename").textContent = "Export".repeat(20) + ".xlsx";
+    });
+    const nav = p.locator(".main-nav");
+    const box = await nav.boundingBox();
+    assert.equal(box.y + box.height, height);
+    assert.equal(await nav.locator("button").count(), 5);
+    assert(await p.locator(".main-nav button, .upload-picker, #upload .primary")
+      .evaluateAll(els => els.every(el => el.offsetHeight >= 44)));
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await p.evaluate(() => document.documentElement.classList.add("ios-keyboard"));
+    assert(await nav.isHidden());
+    await p.evaluate(() => document.documentElement.classList.remove("ios-keyboard"));
+    assert(await nav.isVisible());
+  }
+}
 async function check(browserType) {
   const fixture = { ...structuredClone(state), rev: 0 };
   const name = browserType.name();
   const browser = await browserType.launch(
     browserType === webkit
       ? { executablePath: process.env.WEBKIT_PATH }
-      : { channel: "chrome" },
+      : { channel: process.env.CHROME_CHANNEL ?? "chrome" },
   );
   const issues = new Set();
   let count = 0;
@@ -844,6 +866,7 @@ async function check(browserType) {
         }
       }
     }
+    await phoneLayout(p);
   } finally {
     await browser.close();
   }

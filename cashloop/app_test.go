@@ -210,6 +210,16 @@ func TestShare(t *testing.T) {
 	key := c.call("/api/access/create", object{}, 200)["key"].(string)
 	saved := c.cookie
 	c.cookie = nil
+	const check = "/api/share/check"
+	c.call(check, nil, 401, "Authorization", "Bearer wrong")
+	if res := c.call(check, nil, 200, "Authorization", "Bearer "+key); len(res) != 1 || res["ok"] != true {
+		t.Fatal("unexpected share check response")
+	}
+	c.call(check, sample(t), 405, "Authorization", "Bearer "+key)
+	c.call("/api/share", []byte{}, 401, "Authorization", "Bearer wrong")
+	if res := c.call("/api/share", []byte{}, 400, "Authorization", "Bearer "+key); res["detail"] != "Datei fehlt oder größer als 16 MB." {
+		t.Fatal("unexpected legacy iPhone connection check response")
+	}
 	c.call("/api/share", sample(t), 401, "Authorization", key)
 	res := c.call("/api/share", sample(t), 200, "Authorization", "Bearer "+key)
 	if len(res) != 1 || res["ok"] != true {
@@ -218,6 +228,7 @@ func TestShare(t *testing.T) {
 	c.call("/api/state", nil, 401, "Authorization", "Bearer "+key)
 	c.cookie = saved
 	c.call("/api/access/disable", object{}, 200)
+	c.call(check, nil, 401, "Authorization", "Bearer "+key)
 	c.call("/api/share", sample(t), 401, "Authorization", "Bearer "+key)
 }
 
@@ -301,6 +312,10 @@ func TestImport(t *testing.T) {
 	if len(lines) != 5 || item(lines, 0)["role"] != "Kunde" || item(lines, 0)["amount"] != float64(10000) {
 		t.Fatal("corrections")
 	}
+	c.expectMetrics(
+		`cashloop_excel_total{outcome="committed"} 2`, `cashloop_excel_total{outcome="duplicate"} 1`,
+		`cashloop_excel_total{outcome="rejected"} 4`, `cashloop_booking_rows_total{outcome="new"} 5`,
+		`cashloop_booking_rows_total{outcome="duplicate"} 5`, `cashloop_booking_rows_total{outcome="existing"} 1`)
 	c.call("/api/prefs", object{"rev": 0, "prefs": object{"rate": 33}}, 200)
 	c.call("/api/prefs", object{"rev": 0, "prefs": object{}}, 409)
 }
@@ -519,5 +534,54 @@ func TestProtectedClusterStart(t *testing.T) {
 	var n int
 	if err := c.db.QueryRow("select count(*) from bootstrap").Scan(&n); err != nil || n != 0 {
 		t.Fatal("code restored after registration")
+	}
+}
+
+func TestRestore(t *testing.T) {
+	c := setup(t)
+	login := object{"name": "restore", "password": token(), "signup": true}
+	c.call("/api/login", login, 200)
+	data := sample(t)
+	c.call("/api/import", data, 200)
+	key := token()
+	if err := c.save(c.db, 1, "probe", config{Access: key}); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if _, err := c.db.Exec("vacuum into ?", filepath.Join(dir, "cashloop.sqlite")); err != nil {
+		t.Fatal(err)
+	}
+	var source string
+	if err := c.db.QueryRow("select file from pragma_database_list where name='main'").Scan(&source); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(filepath.Dir(source), "key"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "key"), raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	a, err := openApp(dir, c.origin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer a.db.Close()
+	var integrity string
+	if err = a.db.QueryRow("pragma integrity_check").Scan(&integrity); err != nil || integrity != "ok" {
+		t.Fatal("restore integrity")
+	}
+	if restored, e := a.secret(a.db, 1, "probe"); e != nil || restored.Access != key {
+		t.Fatal("restore key")
+	}
+	r := client{app: a, T: t, h: a.routes()}
+	delete(login, "signup")
+	r.call("/api/login", login, 200)
+	if len(r.bookings()) != 5 {
+		t.Fatal("missing restored bookings")
+	}
+	r.call("/api/import", data, 200)
+	if len(r.bookings()) != 5 {
+		t.Fatal("duplicate after restore")
 	}
 }

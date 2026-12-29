@@ -1,0 +1,114 @@
+/* SwiftUI provides the safe viewport. Keep the web app's colours and type scale. */
+:root {
+  -webkit-text-size-adjust: 100%;
+  --bar-height: 58px;
+  --touch: 44px;
+  --page-gutter: 16px;
+  scroll-padding-bottom: calc(var(--bar-height) + 12px);
+}
+#app :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]), textarea, select) {
+  font-size: 16px;
+}
+#app :is(.tools button, .card button.link, #login button, .bank-total .link, button[data-go], button.primary, .account-directory-switches label) {
+  min-height: var(--touch);
+}
+.bank-total .link { display: block; }
+#app button:active:not(:disabled) { filter: brightness(.92); }
+
+/* Sign in with one thumb, even when the server has a long name. */
+body:has(#login) { background: var(--surface); padding: 0; }
+#app[data-screen="login"] {
+  min-height: 100dvh;
+  padding: var(--page-gutter);
+  align-content: center;
+}
+#app .signin-layout { border: 0; border-radius: 0; }
+#app .signin-intro { border-radius: var(--panel-radius); }
+#app .signin { padding: 24px 4px 0; }
+#app .signin #page-title { font-size: 26px; }
+#app #login input { height: 48px; font-weight: 500; background: var(--subtle); }
+#app #login .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+#app #login .primary { min-height: 48px; font-size: 16px; }
+#app #login .ios-server {
+  width: 100%;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--hint);
+  overflow-wrap: anywhere;
+}
+#app[data-screen="login"] .error { margin-inline: 4px; }
+@media (max-width: 680px) {
+  .signin-intro { padding: 22px 20px; gap: 12px; }
+  .signin-intro .logo { font-size: 25px; }
+  .signin-intro p { font-size: 14px; }
+}
+@media (min-width: 681px) {
+  #app .signin { padding: 4px 4px 4px 24px; }
+  #app .signin-intro { padding: 24px; }
+  #app .signin #page-title { margin-bottom: 12px; }
+  #app #login .row { display: flex; gap: 12px; }
+  #app #login .primary { flex: 1; }
+}
+
+/* The five destinations stay within reach after rotation. */
+#app .header-inner { display: flex; justify-content: space-between; min-height: 52px; }
+#app .header-utilities { gap: 2px; }
+#app .header-utilities svg { width: 21px; height: 21px; }
+#app .main-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  height: var(--bar-height);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px;
+  gap: 2px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+#app .main-nav button {
+  height: 100%;
+  min-height: var(--touch);
+  flex-direction: column;
+  justify-content: center;
+  font-size: clamp(10px, 3vw, 12px);
+  gap: 2px;
+  padding: 0;
+}
+#app .main-nav button svg { display: block; width: 22px; height: 22px; }
+#app .main-nav button.active { border-radius: var(--control-radius); }
+#app:has(.app-header):not(:has(.query-actions)) { padding-bottom: calc(var(--bar-height) + 12px); }
+#app > .tools { margin: 0 0 12px; padding-block: 10px; }
+#app > .area-nav { margin-block: -6px 10px; }
+#app .area-nav :is(button, summary) { padding-inline: 6px; }
+#app .upload-area {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  padding: 12px;
+  gap: 8px 12px;
+}
+#app .upload-picker, #app #upload button.primary { width: 100%; }
+#app .upload-picker input { width: 100%; }
+#upload-filename, #upload-note { grid-column: 1 / -1; }
+#app #upload button.primary { min-height: 46px; font-size: 16px; }
+@media (max-width: 360px) {
+  :root { --page-gutter: 12px; }
+  #app .main-nav { padding-inline: 1px; gap: 0; }
+}
+@media (orientation: landscape) and (min-width: 560px) {
+  :root { --bar-height: 49px; }
+  #app .main-nav { padding-block: 2px; }
+  #app .main-nav button { flex-direction: row; gap: 6px; font-size: 13px; }
+  #app .main-nav button svg { width: 19px; height: 19px; }
+  #app .header-inner { min-height: var(--touch); }
+  #app > .tools { padding-block: 4px; margin-bottom: 8px; }
+  #app > .area-nav { margin-bottom: 6px; }
+  #app .app-header .brand .logo { font-size: 20px; }
+  #app .app-header .brand svg { width: 28px; }
+}
+:root.ios-keyboard { --bar-height: 0px; }
+.ios-keyboard #app .main-nav { display: none; }
+@media (max-width: 820px) {
+  .ios-keyboard #app:has(.query-actions) { height: calc(var(--keyboard-viewport) - 16px); }
+}
