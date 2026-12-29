@@ -57,4 +57,14 @@ Die zusätzliche Freigabe gilt pro Anfrage und Datum. Cashloop öffnet INBOX üb
 
 Eine interne [Notion-Verbindung mit Lesezugriff](https://developers.notion.com/reference/query-a-data-source) nur für die Artikeldatenbank einrichten. Datenquellen-ID, Status- oder Auswahlspalte, Textspalte für Rechnungsnummer und Token über HTTPS eintragen. Cashloop speichert die Verbindung und Artikel verschlüsselt je Profil. **Jetzt aktualisieren** lädt den aktuellen Stand. Die App schreibt nichts in Notion.
 
-Ein Artikel mit dem Status „Veröffentlicht“ und leerer Nummer erscheint als „Rechnung fehlt“. Bei fehlendem oder mehrdeutigem Treffer die Nummer und den Lexware-Export prüfen. Die Zuordnung nutzt exakt übereinstimmende Rechnungsnummern. Teilzahlungen kommen aus dem bestätigten Bankabgleich. Bei Sammelrechnungen gelten die Beträge für die gesamte Rechnung. Unbezahlte Beiträge ohne Honorar und geprüfte Altfälle lassen sich ausblenden. Bei Trennung auch die Berechtigung in Notion widerrufen.
+Ein Artikel mit dem Status „Veröffentlicht“ und ohne Nummer in Notion oder Cashloop erscheint als „Rechnung fehlt“. Bei fehlendem oder mehrdeutigem Treffer die Nummer und den Lexware-Export prüfen. Die Zuordnung nutzt exakt übereinstimmende Rechnungsnummern. Teilzahlungen kommen aus dem bestätigten Bankabgleich. Bei Sammelrechnungen gelten die Beträge für die gesamte Rechnung. Unbezahlte Beiträge ohne Honorar und geprüfte Altfälle lassen sich ausblenden. Bei Trennung auch die Berechtigung in Notion widerrufen.
+
+### Wie lange dauert ein Artikel?
+
+Den Artikel aufklappen und die bestätigte Auftragsannahme sowie den ersten Versand des fertigen Manuskripts eintragen. Dazu eignen sich die Auftragsbestätigung und die gesendete Abgabemail. Der Redaktionsschluss ist eine Frist. Die Abstände messen Kalendertage, auch über die Zeitumstellung hinweg. Sie geben keine Arbeitsstunden an.
+
+- Das Datum der Veröffentlichung stammt aus dem Notion-Datumsfeld „Veröffentlichungsdatum“. Es zählt erst mit dem Status „Veröffentlicht“ und frühestens am angegebenen Tag. Fehlt es, bleibt die Dauer unbekannt.
+- Ohne Rechnungsnummer in Notion kannst du sie in Cashloop ergänzen. Die Nummer aus Notion hat Vorrang. Bei mehreren passenden Rechnungen bleibt die Zuordnung offen.
+- Bei vollständigem Bankabgleich zählt der letzte bestätigte Geldeingang. Fehlende Buchungen, Teilzahlungen und Überzahlungen ergeben keinen Abschluss. Ein Bezahldatum aus Lexware wird separat ausgewiesen. Bei Sammelrechnungen gilt der Abschluss der ganzen Rechnung.
+
+Die Ergänzungen bleiben pro Profil und Notion-Seite in Cashloop gespeichert. Leere Eingaben entfernen die jeweiligen Ergänzungen. Das Löschen der Verbindung entfernt auch die lokal erfassten Daten. Es gibt keinen automatischen Zugriff auf Redaktionsmails oder eine Weitergabe an andere Apps.

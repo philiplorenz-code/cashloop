@@ -13,10 +13,13 @@ import (
 	"github.com/google/uuid"
 )
 
-type article struct{ ID, Title, Status, Number string }
+type article struct{ ID, Title, Status, Number, Published string }
+type articleRecord struct{ Commissioned, Submitted, Invoice string }
+
 type articleList struct {
 	Synced                                    int64
 	FirstPublished                            map[string]string
+	Records                                   map[string]articleRecord
 	Hidden                                    map[string]bool
 	Source, StatusField, NumberField, Updated string
 	Rev                                       int
@@ -30,6 +33,7 @@ type notionField struct {
 	Title          []notionSpan
 	Text           []notionSpan `json:"rich_text"`
 	Status, Select struct{ Name string }
+	Date           struct{ Start string }
 }
 
 func notionText(t []notionSpan) string {
@@ -82,6 +86,15 @@ func (list *articleList) fetch(ctx context.Context, key string, client *http.Cli
 			}
 			seen[row.ID] = true
 			item := article{ID: row.ID, Number: notionText(num.Text), Status: fallback(status.Status.Name, status.Select.Name)}
+			if date := fields["Veröffentlichungsdatum"]; date.Type == "date" {
+				day := date.Date.Start
+				if stamp, err := time.Parse(time.RFC3339, day); err == nil {
+					day = stamp.In(berlin).Format(time.DateOnly)
+				}
+				if taxDay(day) {
+					item.Published = day
+				}
+			}
 			for _, f := range fields {
 				if f.Type == "title" {
 					item.Title = shorten(notionText(f.Title), 250)
@@ -117,7 +130,8 @@ func (list *articleList) fetch(ctx context.Context, key string, client *http.Cli
 func articleAction(r *request) (any, error) {
 	var in struct {
 		Source, Key, StatusField, NumberField, Page string
-		Rev                                         int
+		articleRecord
+		Rev int
 	}
 	if r.decode(&in) != nil {
 		return nil, invalid
@@ -150,7 +164,13 @@ func articleAction(r *request) (any, error) {
 				return nil, invalid
 			}
 			c.Access = in.Key
-			list = articleList{Source: id.String(), StatusField: in.StatusField, NumberField: in.NumberField, Rev: in.Rev}
+			if list.Source != id.String() {
+				if len(list.Records) > 0 {
+					return nil, bad("Vor dem Quellenwechsel lokale Artikeldaten prüfen und die bisherige Verbindung ausdrücklich löschen.")
+				}
+				list = articleList{Source: id.String(), Rev: in.Rev}
+			}
+			list.StatusField, list.NumberField = in.StatusField, in.NumberField
 		}
 		if c.Access == "" {
 			return nil, invalid
@@ -160,7 +180,7 @@ func articleAction(r *request) (any, error) {
 		if e = list.fetch(ctx, c.Access, remote); e != nil {
 			return nil, e
 		}
-	case "hide":
+	case "hide", "record":
 		found := false
 		for _, row := range list.Rows {
 			if row.ID == in.Page {
@@ -170,6 +190,21 @@ func articleAction(r *request) (any, error) {
 		}
 		if !found {
 			return nil, invalid
+		}
+		if action == "record" {
+			in.Invoice = strings.TrimSpace(in.Invoice)
+			if !taxDay(in.Commissioned) || !taxDay(in.Submitted) || in.Commissioned > today() || in.Submitted > today() || in.Submitted != "" && in.Commissioned > in.Submitted || in.Invoice != "" && !valid(in.Invoice, 90) {
+				return nil, bad("Auftrag und Abgabe müssen in zeitlicher Reihenfolge liegen und dürfen nicht in der Zukunft sein. Rechnungsnummer bis 90 Zeichen.")
+			}
+			if in.articleRecord == (articleRecord{}) {
+				delete(list.Records, in.Page)
+			} else {
+				if list.Records == nil {
+					list.Records = map[string]articleRecord{}
+				}
+				list.Records[in.Page] = in.articleRecord
+			}
+			break
 		}
 		if list.Hidden == nil {
 			list.Hidden = map[string]bool{}

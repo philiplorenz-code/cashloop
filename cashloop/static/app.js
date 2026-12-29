@@ -825,6 +825,8 @@ const option = (k) => app.querySelector('[data-key="' + k + '"]').value;
 app.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.dataset.tax) return run(() => taxSubmit(e.target, e.submitter));
+  if (e.target.hasAttribute("data-record"))
+    return run(() => articleUpdate("record", e.target, e.target.dataset.record));
   if (e.target.hasAttribute("data-articles"))
     return run(() => articleUpdate("sync", e.target));
   if (e.target.id === "cal-tax-form") return changeCalendar("settings", e.target);

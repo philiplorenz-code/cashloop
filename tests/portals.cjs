@@ -86,3 +86,21 @@ assert.equal(
     fs.rmSync(dir, { recursive: true });
   }
 })();
+
+const timeline = vm.runInNewContext(source + "\narticleTimeline");
+const milestones = { Commissioned: "2025-03-24", Submitted: "2025-03-30" };
+const published = { ...article, Published: "2025-04-03" };
+const bank = new Map([
+  ["first", { day: "2025-04-02", amount: 2500 }],
+  ["last", { day: "2025-04-08", amount: 5000 }],
+]);
+const tracked = (links, item = published) =>
+  timeline(item, milestones, { ...invoice, links, paidOn: "2025-04-02" }, bank, "2025-04-10");
+const paid = tracked(["last", "first", "last"]);
+assert.deepEqual([...paid.gaps], [6, 4, 5]);
+assert.equal(paid.total, 15);
+assert.equal(tracked(["first"]).total, null);
+assert.equal(tracked(["last", "first", "missing"]).total, null);
+assert.equal(tracked([], article).gaps[1], null);
+assert.equal(tracked([], {...published, Published: "2025-04-12"}).gaps[1], null);
+assert.equal(tracked(["first","last"], {...published, Published: "2025-04-09"}).gaps[2], -1);

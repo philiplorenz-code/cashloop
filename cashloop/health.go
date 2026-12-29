@@ -120,7 +120,8 @@ func (a *app) healthReport(ctx context.Context, uid int, now time.Time) (healthR
 			stale("notion", list.Synced, time.Hour)
 			h.Quality["articles"] = 0
 			for _, v := range list.Rows {
-				if v.Status == "Veröffentlicht" && !list.Hidden[v.ID] && (v.Number == "" || bills[v.Number] != 1) && list.FirstPublished[v.ID] != "" && list.FirstPublished[v.ID] <= cutoff("articles") {
+				number := fallback(v.Number, list.Records[v.ID].Invoice)
+				if v.Status == "Veröffentlicht" && !list.Hidden[v.ID] && (number == "" || bills[number] != 1) && list.FirstPublished[v.ID] != "" && list.FirstPublished[v.ID] <= cutoff("articles") {
 					h.Quality["articles"]++
 				}
 			}

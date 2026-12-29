@@ -170,9 +170,9 @@ func TestArticleSource(t *testing.T) {
 		if req.URL.Host != "api.notion.com" || req.Method != "POST" || req.Header.Get("Authorization") != "Bearer test" {
 			t.Fatal("request")
 		}
-		return `{"results":[{"id":"page","properties":{"Name":{"type":"title","title":[{"plain_text":"Text"}]},"Status":{"type":"select","select":{"name":"Veröffentlicht"}},"Rechnung":{"type":"rich_text","rich_text":[{"plain_text":"RE"},{"plain_text":"1"}]}}}],"has_more":false}`
+		return `{"results":[{"id":"page","properties":{"Veröffentlichungsdatum":{"type":"date","date":{"start":"2026-03-31T23:00:00Z"}},"Name":{"type":"title","title":[{"plain_text":"Text"}]},"Status":{"type":"select","select":{"name":"Veröffentlicht"}},"Rechnung":{"type":"rich_text","rich_text":[{"plain_text":"RE"},{"plain_text":"1"}]}}}],"has_more":false}`
 	})
-	if e := l.fetch(t.Context(), "test", &http.Client{Transport: transport}); e != nil || len(l.Rows) != 1 || l.Rows[0].Number != "RE1" {
+	if e := l.fetch(t.Context(), "test", &http.Client{Transport: transport}); e != nil || len(l.Rows) != 1 || l.Rows[0].Number != "RE1" || l.Rows[0].Published != "2026-04-01" {
 		t.Fatal(l, e)
 	}
 	l.NumberField = "unknown"
@@ -209,5 +209,31 @@ func TestTaxQuarterlyConsentAndDeduplication(t *testing.T) {
 	got, e := c.loadTax(c.db, 1)
 	if e != nil || calls != 2 || len(got.Reports) != 2 || got.Reports[1].Review != "Prüffrage" {
 		t.Fatal(e, calls, got)
+	}
+}
+
+func TestArticleRecord(t *testing.T) {
+	c := setup(t)
+	c.signup("writer", "", 200)
+	if err := c.save(c.db, 1, "articles", config{Token: `{"Source":"source","Rows":[{"ID":"page","Status":"Veröffentlicht"}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	body := object{"Page": "other", "Commissioned": "2025-03-20", "Submitted": "2025-04-02", "Invoice": " RE1 "}
+	const path = "/api/articles/record"
+	c.call(path, body, 422)
+	body["Page"] = "page"
+	body["Submitted"] = "2025-03-10"
+	c.call(path, body, 400)
+	body["Submitted"] = "2025-04-02"
+	c.call(path, body, 200)
+	c.call(path, body, 422)
+	list := c.call("/api/articles/load", object{}, 200)
+	record := list["Records"].(map[string]any)["page"].(map[string]any)
+	if record["Invoice"] != "RE1" || record["Commissioned"] != "2025-03-20" || record["Submitted"] != "2025-04-02" {
+		t.Fatal("missing dates or invoice")
+	}
+	out := c.call(path, object{"Rev": 1, "Page": "page"}, 200)
+	if len(out["Records"].(map[string]any)) != 0 {
+		t.Fatal("record retained")
 	}
 }
