@@ -68,3 +68,13 @@ Den Artikel aufklappen und die bestätigte Auftragsannahme sowie den ersten Vers
 - Bei vollständigem Bankabgleich zählt der letzte bestätigte Geldeingang. Fehlende Buchungen, Teilzahlungen und Überzahlungen ergeben keinen Abschluss. Ein Bezahldatum aus Lexware wird separat ausgewiesen. Bei Sammelrechnungen gilt der Abschluss der ganzen Rechnung.
 
 Die Ergänzungen bleiben pro Profil und Notion-Seite in Cashloop gespeichert. Leere Eingaben entfernen die jeweiligen Ergänzungen. Das Löschen der Verbindung entfernt auch die lokal erfassten Daten. Es gibt keinen automatischen Zugriff auf Redaktionsmails oder eine Weitergabe an andere Apps.
+
+### Central Intelligence freigeben
+
+Unter **Artikel abrechnen → Central Intelligence** einen eigenen Leseschlüssel erstellen. Den einmalig angezeigten Wert über die autorisierte Infisical-Integration für Central bereitstellen. Cashloop speichert nur den Prüfwert. Ersetzen, Sperren, Trennen von Notion oder ein Wechsel der Datenquelle machen den alten Schlüssel ungültig.
+
+Der private Abruf `GET /api/central/articles` mit Bearer-Authentifizierung liefert die Notion-Seiten-ID, Verlag aus dem Auswahlfeld „Verlag“, Auftrags- und Abgabetag, Rechnungs- und Fälligkeitsdatum, Abgleichstatus und gegebenenfalls den Tag der vollständigen Zahlung. Ideen, Entwürfe und ausgeblendete Artikel sind ausgeschlossen. Titel, Beträge, Rechnungsnummern und Bankdaten bleiben außerhalb dieser Antwort.
+
+Während der Freigabe ruft Cashloop die Notion-Daten alle sechs Stunden ab. Den letzten Lauf unter **Eingang → Automatisierungen** prüfen. Bei Fehlern bleibt der letzte vollständige Stand erhalten. Änderungen an Rechnungen und bestätigten Bankzuordnungen wirken beim nächsten Abruf durch Central. Die Freigabe startet keinen Bank- oder Rechnungsimport.
+
+Für den Rückbau zuerst den Leseschlüssel sperren und anschließend in Central die Quelle trennen. Die lokalen Auftragstermine und Rechnungsnummern bleiben beim Sperren erhalten.

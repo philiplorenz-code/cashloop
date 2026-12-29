@@ -88,7 +88,12 @@ function articles() {
  ${noted("Rechnungsdaten in Cashloop · " + range)}
  ${list.Source ? actions(B("article-sync", "Jetzt aktualisieren", "primary"), B("article-clear", "Verbindung und Artikeldaten löschen", "link")) : ""}
  ${content || noted("Keine Artikel geladen.")}`),
-      block(`<h2>Notion verbinden</h2>
+      block(`<h2>Central Intelligence</h2>
+ ${noted("Nur Lesezugriff auf Notion-IDs, Verlag, Termine und Zahlungsstatus sichtbarer Artikel. Keine Beträge, Rechnungsnummern oder Buchungstexte. Bei aktiver Freigabe aktualisiert Cashloop Notion alle sechs Stunden lesend.")}
+ ${list.Source ? actions(B("article-grant", list.Central ? "Leseschlüssel ersetzen" : "Leseschlüssel erstellen", "primary"), list.Central ? B("article-revoke", "Zugriff sperren", "link") : "") : noted("Zuerst Notion verbinden.")}
+ ${list.ReadKey ? `<div class="copy-field"><button type="button" class="copy-value" data-copy="central-read">Leseschlüssel kopieren</button>
+ <details><summary>Einmalig anzeigen</summary><code id="central-read">${esc(list.ReadKey)}</code></details><p role="status" id="copy-status"></p></div>` : ""}
+ <h2>Notion verbinden</h2>
  ${noted("Eine interne Integration mit Leserechten nur für die Artikeldatenbank freigeben. Der Status „Veröffentlicht“ startet die Prüfung.")}
  <form data-articles autocomplete="off">
  ${taxField("Source", "Datenquellen-ID", list.Source, "required")}
@@ -120,10 +125,13 @@ async function articleUpdate(op, form, index) {
     !confirm("Notion-Verbindung, Artikel und alle lokal erfassten Termine und Rechnungsnummern für dieses Profil löschen?")
   )
     return;
-  articleList = await api("articles/" + op, {
+  if (op === "grant" && !confirm("Central Intelligence Lesezugriff erlauben? Ein bisheriger Leseschlüssel wird ungültig.")) return;
+  const uid = state.uid;
+  const result = await api("articles/" + op, {
     Rev: articleList.Rev,
     Page: articleList.Rows?.[index]?.ID,
     ...(op === "record" ? articleList.Records?.[articleList.Rows[index].ID] : {}),
     ...(form ? Object.fromEntries(new FormData(form)) : {}),
   });
+  if (page === "articles" && state.uid === uid) articleList = result;
 }

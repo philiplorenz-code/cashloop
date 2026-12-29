@@ -174,7 +174,7 @@ func (t *telemetry) http(next http.Handler) http.Handler {
 
 func (t *telemetry) job(kind, result string, start time.Time) {
 	switch kind {
-	case "bunq", "paperless", pushImportKind, "tax_check", "tax_mail":
+	case "bunq", "paperless", "articles", pushImportKind, "tax_check", "tax_mail":
 	default:
 		kind = "other"
 	}

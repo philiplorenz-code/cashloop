@@ -89,6 +89,9 @@ func (a *app) workflowScheduler(ctx context.Context) {
 }
 
 func (a *app) scheduleWorkflows(ctx context.Context, now int64) {
+	a.db.ExecContext(ctx, `insert into workflow_runs(uid,kind,status,created,ready)
+      select uid,'articles','queued',?,? from article_grants g
+      where not exists(select 1 from workflow_runs w where w.uid=g.uid and w.kind='articles' and w.created>?) on conflict do nothing`, now, now, now-21600)
 	for _, spec := range []struct {
 		kind, key string
 		every     int64
@@ -162,6 +165,11 @@ func (a *app) runWorkflow(ctx context.Context, now int64) bool {
 
 func (a *app) workflowStep(ctx context.Context, uid int, kind string) (message string, success, retry bool) {
 	switch kind {
+	case "articles":
+		if err := a.refreshArticles(ctx, uid); err != nil {
+			return "Notion-Abruf fehlgeschlagen. Artikelfreigabe prüfen.", false, true
+		}
+		return "Artikelabgleich abgeschlossen.", true, false
 	case pushImportKind:
 		return a.pushImportStep(ctx, uid)
 	case "bunq":

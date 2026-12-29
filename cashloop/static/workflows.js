@@ -1,6 +1,7 @@
 let workflowTimer;
 const workflowLabels = {
   bunq: "bunq",
+  articles: "Notion · Artikel",
   paperless: "Paperless",
   lexware: "Rechnungsimport",
   "push-inbox": "Importmeldung",

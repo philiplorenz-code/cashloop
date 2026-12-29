@@ -13,10 +13,11 @@ import (
 	"github.com/google/uuid"
 )
 
-type article struct{ ID, Title, Status, Number, Published string }
+type article struct{ ID, Title, Status, Number, Published, Publisher string }
 type articleRecord struct{ Commissioned, Submitted, Invoice string }
 
 type articleList struct {
+	Central                                   bool
 	Synced                                    int64
 	FirstPublished                            map[string]string
 	Records                                   map[string]articleRecord
@@ -86,6 +87,9 @@ func (list *articleList) fetch(ctx context.Context, key string, client *http.Cli
 			}
 			seen[row.ID] = true
 			item := article{ID: row.ID, Number: notionText(num.Text), Status: fallback(status.Status.Name, status.Select.Name)}
+			if publisher := fields["Verlag"]; publisher.Type == "select" {
+				item.Publisher = shorten(publisher.Select.Name, 100)
+			}
 			if date := fields["Veröffentlichungsdatum"]; date.Type == "date" {
 				day := date.Date.Start
 				if stamp, err := time.Parse(time.RFC3339, day); err == nil {
@@ -153,7 +157,16 @@ func articleAction(r *request) (any, error) {
 	if in.Rev != list.Rev {
 		return nil, invalid
 	}
+	var issued string
 	switch action {
+	case "grant":
+		if list.Source == "" || (!strings.HasPrefix(r.site, "https://") && !r.local()) {
+			return nil, invalid
+		}
+		issued = token()
+		list.Central = true
+	case "revoke":
+		list.Central = false
 	case "sync":
 		if in.Key != "" {
 			if !strings.HasPrefix(r.site, "https://") && !r.local() {
@@ -220,20 +233,159 @@ func articleAction(r *request) (any, error) {
 	default:
 		return nil, invalid
 	}
-	e = r.write(func(tx *sql.Tx) error {
-		prior, e := r.secret(tx, r.uid, "articles")
+	e = r.storeArticles(r.uid, c, &list, issued)
+	if issued != "" && e == nil {
+		return struct {
+			articleList
+			ReadKey string
+		}{list, issued}, nil
+	}
+	return list, e
+}
+
+// Only article milestones leave Cashloop. Central joins fees and minutes by Notion ID.
+func centralArticles(r *request) (any, error) {
+	key, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	denied := problem{401, "Keine Artikelfreigabe."}
+	if !ok || key == "" {
+		return nil, denied
+	}
+	tx, err := r.db.BeginTx(r.Context(), nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	err = tx.QueryRow("select uid from article_grants where hash=?", digest(key)).Scan(&r.uid)
+	if err == sql.ErrNoRows {
+		return nil, denied
+	}
+	if err != nil {
+		return nil, err
+	}
+	c, err := r.secret(tx, r.uid, "articles")
+	if err != nil {
+		return nil, err
+	}
+	var list articleList
+	if err = json.Unmarshal([]byte(c.Token), &list); err != nil {
+		return nil, err
+	}
+	if !list.Central {
+		return nil, denied
+	}
+	bills, err := readPref(tx, r.uid, "$.invoices", []invoiceRecord{})
+	if err != nil {
+		return nil, err
+	}
+	byNumber := map[string][]invoiceRecord{}
+	used := map[string]int{}
+	for _, b := range bills {
+		byNumber[b.Number] = append(byNumber[b.Number], b)
+		for _, id := range b.Links {
+			used[id]++
+		}
+	}
+	counts := map[string]int{}
+	for _, row := range list.Rows {
+		counts[fallback(row.Number, list.Records[row.ID].Invoice)]++
+	}
+	out := []object{}
+	for _, row := range list.Rows {
+		if list.Hidden[row.ID] || row.Status == "Idee" || row.Status == "Entwurf" {
+			continue
+		}
+		rec := list.Records[row.ID]
+		number := fallback(row.Number, rec.Invoice)
+		v := object{"id": row.ID, "publisher": row.Publisher, "commissioned": rec.Commissioned, "submitted": rec.Submitted, "billing": "missing"}
+		out = append(out, v)
+		if number == "" {
+			continue
+		}
+		v["billing"] = "check"
+		if len(byNumber[number]) != 1 {
+			continue
+		}
+		b := byNumber[number][0]
+		v["shared"] = counts[number] > 1
+		v["issued"], v["due"] = b.Day, b.Due
+		if len(b.Links) == 0 {
+			if b.PaidOn != "" || b.Open != nil && *b.Open == 0 {
+				v["billing"] = "unverified"
+			} else if b.Open != nil && *b.Open > 0 && *b.Open < b.Gross {
+				v["billing"] = "partial"
+			} else {
+				v["billing"] = "unmatched"
+			}
+			continue
+		}
+		var paid int64
+		last := ""
+		for _, id := range b.Links {
+			var day string
+			var amount int64
+			err = tx.QueryRow("select b.day,b.amount "+mcpLedger+" where b.uid=? and b.id=? and b.amount>0 and b.day<=? and "+mcpPosted, r.uid, id, today()).Scan(&day, &amount)
+			if err == sql.ErrNoRows || used[id] != 1 {
+				paid = -1
+				break
+			}
+			if err != nil {
+				return nil, err
+			}
+			paid += amount
+			last = max(last, day)
+		}
+		if paid == b.Gross && paid > 0 {
+			v["billing"] = "paid"
+			v["paid"] = last
+		} else if paid > 0 && paid < b.Gross {
+			v["billing"] = "partial"
+		}
+	}
+	return object{"synced": list.Synced, "articles": out}, nil
+}
+
+func (a *app) storeArticles(uid int, c config, list *articleList, issued string) error {
+	return a.write(func(tx *sql.Tx) error {
+		prior, e := a.secret(tx, uid, "articles")
 		if e != nil {
 			return e
 		}
 		if prior.Token != c.Token {
 			return problem{409, "Artikelstand geändert. Bitte neu laden."}
 		}
+		if issued != "" {
+			_, e = tx.Exec("insert or replace into article_grants(uid,hash) values(?,?)", uid, digest(issued))
+		} else if !list.Central {
+			_, e = tx.Exec("delete from article_grants where uid=?", uid)
+		}
+		if e != nil {
+			return e
+		}
 		list.Rev++
 		raw, e := json.Marshal(list)
 		if e != nil {
 			return e
 		}
-		return r.save(tx, r.uid, "articles", config{Access: c.Access, Token: string(raw)})
+		return a.save(tx, uid, "articles", config{Access: c.Access, Token: string(raw)})
 	})
-	return list, e
+}
+
+func (a *app) refreshArticles(ctx context.Context, uid int) error {
+	c, err := a.secret(a.db, uid, "articles")
+	if err != nil {
+		return err
+	}
+	var list articleList
+	if err = json.Unmarshal([]byte(c.Token), &list); err != nil {
+		return err
+	}
+	if !list.Central || c.Access == "" {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+	if err = list.fetch(ctx, c.Access, remote); err != nil {
+		return err
+	}
+	return a.storeArticles(uid, c, &list, "")
 }

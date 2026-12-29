@@ -263,6 +263,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /ical/{file}", a.calendarFeed)
 	handle("POST /api/calendar/{action}", true, calendarAction)
 	handle("POST /api/tax/{action}", true, taxAction)
+	handle("GET /api/central/articles", false, centralArticles)
 	handle("POST /api/articles/{action}", true, articleAction)
 	handle("GET /api/me", false, me)
 	handle("GET /api/policies", true, listPolicies)

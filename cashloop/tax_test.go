@@ -237,3 +237,53 @@ func TestArticleRecord(t *testing.T) {
 		t.Fatal("record retained")
 	}
 }
+
+func TestCentralArticles(t *testing.T) {
+	c := setup(t)
+	c.signup("writer", "", 200)
+	if err := c.save(c.db, 1, "articles", config{Access: "test", Token: `{"Source":"test","StatusField":"Status","NumberField":"Rechnung","Records":{"page":{"Commissioned":"2025-01-02","Submitted":"2025-01-15"}}}`}); err != nil {
+		t.Fatal(err)
+	}
+	old := remote
+	t.Cleanup(func() { remote = old })
+	remote = &http.Client{Transport: marketTransport(func(*http.Request) string {
+		return `{"results":[{"id":"page","properties":{"Verlag":{"type":"select","select":{"name":"Medien"}},"Name":{"type":"title","title":[{"plain_text":"private-title"}]},"Status":{"type":"status","status":{"name":"Veröffentlicht"}},"Rechnung":{"type":"rich_text","rich_text":[{"plain_text":"private-number"}]}}}]}`
+	})}
+	const path = "/api/central/articles"
+	c.call(path, nil, 401)
+	key := c.call("/api/articles/grant", object{}, 200)["ReadKey"].(string)
+	c.scheduleWorkflows(t.Context(), time.Now().Unix())
+	if !c.runWorkflow(t.Context(), time.Now().Unix()) {
+		t.Fatal("missing scheduled sync")
+	}
+	if _, err := c.db.Exec(`insert into bookings(uid,id,day,amount,original,transfer) values(1,'b','2025-01-27',900,0,0),(1,'a','2025-01-22',100,0,0);
+	update users set prefs='{"invoices":[{"number":"private-number","gross":1000,"links":["b","a"]}]}' where id=1`); err != nil {
+		t.Fatal(err)
+	}
+	saved := c.cookie
+	c.cookie = nil
+	data := c.call(path, nil, 200, "Authorization", "Bearer "+key)
+	line := item(data["articles"].([]any), 0)
+	raw, _ := json.Marshal(data)
+	if line["paid"] != "2025-01-27" || line["publisher"] != "Medien" || line["submitted"] != "2025-01-15" || strings.Contains(string(raw), "private-") {
+		t.Fatal("wrong article projection")
+	}
+	c.call("/api/state", nil, 401, "Authorization", "Bearer "+key)
+	c.cookie = saved
+	list := c.call("/api/articles/load", object{}, 200)
+	if list["ReadKey"] != nil {
+		t.Fatal("replayed secret")
+	}
+	rotated := c.call("/api/articles/grant", object{"Rev": list["Rev"]}, 200)
+	c.call(path, nil, 401, "Authorization", "Bearer "+key)
+	key = rotated["ReadKey"].(string)
+	if _, err := c.db.Exec(`update users set prefs=json_set(prefs,'$.invoices[0].gross',1100) where id=1`); err != nil {
+		t.Fatal(err)
+	}
+	part := item(c.call(path, nil, 200, "Authorization", "Bearer "+key)["articles"].([]any), 0)
+	if part["billing"] != "partial" || part["paid"] != nil {
+		t.Fatal("partial payment counted as paid")
+	}
+	c.call("/api/articles/revoke", object{"Rev": rotated["Rev"]}, 200)
+	c.call(path, nil, 401, "Authorization", "Bearer "+key)
+}

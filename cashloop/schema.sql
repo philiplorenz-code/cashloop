@@ -80,3 +80,7 @@ create table if not exists ai_budget(
  uid integer primary key references users(id) on delete cascade,
  minute integer not null, calls integer not null, daily integer not null
 );
+
+create table if not exists article_grants(
+ uid integer primary key references users(id) on delete cascade, hash text unique not null
+);
