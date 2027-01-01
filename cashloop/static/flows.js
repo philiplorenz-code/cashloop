@@ -123,12 +123,20 @@ let includeInferred = true,
   flowSource = "",
   flowDestination = "all";
 function setFlowFilter(element) {
+  if (element.dataset.flowFilter === "account") reportAccount = element.value;
+  if (element.dataset.flowFilter === "months") {
+    if (!element.reportValidity()) return;
+    reportMonths = element.valueAsNumber;
+  }
   if (element.dataset.flowFilter === "inferred")
     includeInferred = element.checked;
   if (element.dataset.flowFilter === "source") flowSource = element.value;
   if (element.dataset.flowFilter === "destination")
     flowDestination = element.value;
-  render();
+  const report = element.closest(".account-report");
+  if (report) {
+    report.outerHTML = accountReport(flowAccounts(), flowEntries(state.bookings, state.today), page === "salary");
+  } else render();
   app
     .querySelector(`[data-flow-filter="${element.dataset.flowFilter}"]`)
     ?.focus({ preventScroll: true });
@@ -243,7 +251,9 @@ function standingDiagram(rows, accounts, groups) {
 
 function standing() {
   const accounts = flowAccounts();
-  const orders = flowEntries(state.bookings, state.today).filter(
+  const entries = flowEntries(state.bookings, state.today);
+  const report = accountReport(accounts, entries, false);
+  const orders = entries.filter(
     (x) => isStanding(x) && x.amount < 0,
   );
   const sources = new Map(orders.map((x) => [x.acct, accounts.get(x.acct)]));
@@ -294,7 +304,7 @@ function standing() {
                 : "Noch keine Daueraufträge erkannt. Importiere weitere Monate für den Vergleich.",
           ) +
           B("inbox", "Zum Eingang →", "link gap"),
-      )
+      ) + report
     );
   const internal = flowAmount(rows.filter((x) => x.transfer));
   return (
@@ -322,7 +332,7 @@ function standing() {
             ),
           )
           .join(""),
-    )
+    ) + report
   );
 }
 
@@ -654,4 +664,127 @@ function leisure() {
         )
       : "")
   );
+}
+
+// Both account reports use booking dates and share the selection during navigation.
+let reportAccount = "", reportMonths = 12;
+
+function accountMonths(entries, acct, today, length, inferred) {
+  const current = month(today);
+  const periods = Array.from({ length: length + 1 }, (_, index) => ({
+    time: shift(current, index - length), index, count: 0,
+    income: 0, received: 0, orders: 0, moved: 0, spent: 0,
+  }));
+  const byTime = new Map(periods.map((p) => [p.time, p]));
+  for (const x of entries) {
+    if (x.acct !== acct) continue;
+    const p = byTime.get(month(x.day));
+    if (!p) continue;
+    p.count++;
+    if (x.amount > 0) {
+      if (x.transfer) p.received += x.amount;
+      else p.income += x.amount;
+    } else if (isStanding(x) && (inferred || !x.inferredOrder)) {
+      p.orders -= x.amount;
+    } else if (x.transfer) p.moved -= x.amount;
+    else p.spent -= x.amount;
+  }
+  for (const p of periods) {
+    p.left = p.income - p.orders;
+    p.net = p.left - p.spent + p.received - p.moved;
+  }
+  return periods;
+}
+
+function incomeEstimate(periods) {
+  const history = periods.slice(0, -1).filter((p) => p.count);
+  if (history.length < 2) return null;
+  // Least squares on calendar offsets keeps gaps from compressing time.
+  const center = sum(history.map((p) => p.index)) / history.length;
+  const mean = sum(history.map((p) => p.income)) / history.length;
+  const slope = sum(history.map((p) => (p.index - center) * (p.income - mean))) /
+    sum(history.map((p) => (p.index - center) ** 2));
+  const current = periods.at(-1);
+  const forecast = Array.from({ length: 6 }, (_, i) => ({
+    time: shift(current.time, i),
+    income: Math.max(0, Math.round(mean + slope * (current.index + i - center))),
+  }));
+  return { mean: Math.round(mean), slope: Math.round(slope), forecast };
+}
+
+function accountReport(accounts, entries, predict) {
+  if (!accounts.size) return noted("Für die Kontoauswertung fehlen Buchungen.");
+  if (!accounts.has(reportAccount)) {
+    const list = [...accounts.values()];
+    reportAccount = (list.find((x) => /commerzbank/i.test(accountLabel(x))) || list[0]).acct;
+  }
+  const periods = accountMonths(entries, reportAccount, state.today, reportMonths, includeInferred);
+  const history = periods.slice(0, -1).filter((p) => p.count);
+  const range = label(periods[0].time) + " bis " + label(periods.at(-2).time);
+  const controls = `<div class="flow-controls">
+    ${field("Konto", `<select data-flow-filter="account">${flowAccountOptions(accounts, reportAccount, false)}</select>`)}
+    ${field("Rückblick in Monaten", `<input type="number" min="2" max="120" required step="1" data-flow-filter="months" value="${reportMonths}">`)}
+    </div>` + noted(`${range} · ${history.length} von ${reportMonths} Monaten mit Buchungen. 12 Monate = 1 Jahr, 60 Monate = 5 Jahre. Monate ohne Buchungen bleiben offen.`);
+  const heading = predict ? "Einkommen je Konto" : "Was bleibt nach Daueraufträgen?";
+  return block("<h2>" + heading + "</h2>" + controls +
+    (predict ? incomeView(periods) : remainderView(periods, history)), "account-report");
+}
+
+function incomeChart(periods, forecast) {
+  const history = periods.slice(0, -1);
+  const points = [...history, ...forecast];
+  const high = Math.max(1, ...points.map((p) => p.income));
+  const x = (i) => 360 * i / (points.length - 1);
+  const y = (p) => 115 - 100 * p.income / high;
+  const boundary = x(history.length - 0.5);
+  let dots = "", actual = "", future = "";
+  points.forEach((p, i) => {
+    if (p.count === 0) return;
+    const pos = x(i) + "," + y(p);
+    if (i < history.length) actual += (points[i-1]?.count ? "L" : "M") + pos;
+    else future += (future ? "L" : "M") + pos;
+    dots += `<circle cx="${x(i)}" cy="${y(p)}" r="${points.length > 40 ? 1.4 : 2.5}" fill="var(--accent)"><title>${label(p.time)} · ${flowMoney(p.income)}</title></circle>`;
+  });
+  return `<svg class="chart" role="img" aria-label="Einkommen und gestrichelte Prognose" viewBox="-5 0 370 130" preserveAspectRatio="none">
+    <rect x="${boundary}" width="${360-boundary}" height="120" fill="var(--accent-soft)"/>
+    <path d="M0 15H360 M0 65H360 M0 115H360" stroke="var(--line)" stroke-dasharray="3 4"/>
+    <g fill="none" stroke="var(--accent)" stroke-width="2">
+      <path d="${actual}"/><path d="${future}" stroke-dasharray="4 3"/>
+    </g>${dots}</svg>
+    <div class="spread chartlabels"><span>${label(points[0].time)}</span><span>Prognose bis ${label(points.at(-1).time)}</span></div>`;
+}
+
+function incomeView(periods) {
+  const estimate = incomeEstimate(periods);
+  const current = periods.at(-1);
+  const result = estimate
+    ? `<div class="flow-stats">${flowKpi("Ø Einkommen", flowMoney(estimate.mean), "pro Monat")}${flowKpi("Linearer Trend", flowMoney(estimate.slope), "Änderung pro Monat")}${flowKpi("Schätzung", flowMoney(estimate.forecast[0].income), label(current.time))}</div>` +
+      incomeChart(periods, estimate.forecast) +
+      estimate.forecast.map((p) => pair(label(p.time), flowMoney(p.income))).join("") +
+      noted("Die gestrichelte Linie zeigt den linearen Trend für sechs Monate ab dem laufenden Monat. Negative Schätzwerte werden auf 0 € gesetzt. Kurze Zeiträume, Lücken und Einmalzahlungen können die Schätzung stark verzerren.")
+    : noted("Für einen Trend brauchst du mindestens zwei abgeschlossene Monate mit Buchungen. Vergrößere den Rückblick oder importiere weitere Buchungen.");
+  return noted("Alle externen Gutschriften nach Buchungstag, auch Erstattungen. Eigene Umbuchungen zählen nicht zum Einkommen.") +
+    result + pair(label(current.time) + " · bisher", current.count ? flowMoney(current.income) : "–") +
+    "<details><summary>Einkommen nach Monat</summary>" +
+    periods.slice(0, -1).reverse().map((p) => pair(label(p.time), p.count ? flowMoney(p.income) : "–")).join("") +
+    "</details>" + B("standing", "Rest nach Daueraufträgen prüfen →", "link gap");
+}
+
+function remainderView(periods, history) {
+  const average = (key) => flowMoney(Math.round(sum(history.map((p) => p[key])) / history.length));
+  return noted(`Externe Gutschriften abzüglich aller Daueraufträge an eigene Konten und Dritte. ${includeInferred ? "Erkannte Monatszahlungen zählen mit." : "Nur markierte Daueraufträge zählen."} Öffne einen Monat für weitere Ausgaben und Umbuchungen. Der Geldfluss ist kein Kontostand.`) +
+    (history.length ? `<div class="flow-stats">${flowKpi("Ø nach Daueraufträgen", average("left"))}${flowKpi("Ø weitere Ausgaben", average("spent"))}${flowKpi("Ø Geldfluss", average("net"))}</div>` : "") +
+    periods.slice().reverse().map((p, i) => {
+      const title = label(p.time) + (i ? "" : " · bisher");
+      if (!p.count) return pair(title, "–");
+      return `<details class="period-review"><summary>${title} · ${flowMoney(p.left)}</summary>` +
+        pair("Einkommen", flowMoney(p.income)) +
+        pair("Daueraufträge", flowMoney(-p.orders || 0)) +
+        pair("Nach Daueraufträgen", flowMoney(p.left)) +
+        pair("Weitere Ausgaben", flowMoney(-p.spent || 0)) +
+        pair("Nach Ausgaben", flowMoney(p.left - p.spent)) +
+        pair("Eigene Zugänge", flowMoney(p.received)) +
+        pair("Weitere eigene Abgänge", flowMoney(-p.moved || 0)) +
+        pair("Geldfluss", flowMoney(p.net)) + "</details>";
+    }).join("") + B("salary", "Einkommensprognose →", "link gap");
 }

@@ -101,6 +101,7 @@ const views = [
   "networkBalance",
   "networkMissing",
   "standing",
+  "salary",
   "contacts",
   "leisure",
   "empty-shop",
@@ -271,7 +272,19 @@ async function mobileJourney(p) {
   assert.equal(await p.evaluate(() => chatQuery.role), "Lieferant");
   await go("leave-chat");
   await p.waitForSelector(".analysis-top");
+  await go("salary");
+  const lookback = p.locator('[data-flow-filter="months"]');
+  assert.equal(await lookback.inputValue(), "12");
+  await lookback.fill("60");
+  await lookback.press("Tab");
+  await p.getByText(/11 von 60 Monaten/).waitFor();
   await go("standing");
+  assert.equal(await lookback.inputValue(), "60");
+  await lookback.fill("2");
+  await lookback.press("Tab");
+  await p.getByText(/2 von 2 Monaten/).waitFor();
+  await p.locator(".period-review summary").first().click();
+  await p.locator(".period-review[open]").getByText("Nach Ausgaben", { exact: true }).waitFor();
   await p.locator(".flow-details summary").first().click();
   await p.locator(".flow-booking:visible").first().click();
   await p.waitForSelector("#booking");

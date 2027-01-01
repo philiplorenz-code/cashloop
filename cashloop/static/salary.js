@@ -144,6 +144,7 @@ function salary() {
           `<details class="gap"><summary>Berechnung und Zahlungen</summary>${noted("Nur gebuchte Kundenzahlungen abzüglich aller gewerblichen Ausgänge, ohne eigene Umbuchungen. Monate ohne Buchungen zählen mit 0 €. Von positiven Monatssalden geht die geschätzte Steuerrücklage ab, danach jeden Monat die Zusatzkosten. Keine Steuerberechnung oder Überweisung.")}${r.periods.map((x) => pair(label(x.period) + "<small>" + flowMoney(x.inc) + " − " + flowMoney(x.out) + "</small>", flowMoney(x.inc - x.out))).join("")}</details>` +
           `<form id="owner-draw"><h3>Liquidität prüfen</h3>${noted("Vom heutigen Gewerbeguthaben Fremdgeld, Steuern einschließlich Umsatzsteuer und fällige Verpflichtungen der nächsten drei Monate abziehen. Den Sicherheitspuffer separat eintragen. Zusatzkosten nur für neue laufende Ausgaben ansetzen.")}<div class="form">${amount("freeCash", "Danach frei (€)", "free")}${amount("cashFloor", "Sicherheitspuffer (€)", "buffer")}${numeric("drawRate", "Steuerrücklage (%)", plan ? plan.rate / 100 : u.rate || "", 100, 0.01)}${amount("extraCost", "Zusatzkosten / Monat (€)", "extra")}</div><label class="row"><input type="checkbox" required>Ich habe die zwölf Monate auf Vollständigkeit und Zuordnung geprüft.</label>${actions(save("Für heute berechnen"), B("business", "Gewerbe", "link"))}</form>`,
       ),
-    )
+    ) +
+    accountReport(flowAccounts(), flowEntries(state.bookings, state.today), true)
   );
 }

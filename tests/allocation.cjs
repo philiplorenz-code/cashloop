@@ -148,3 +148,43 @@ assert.equal(draw(businessRows,{free:170002}).amount,40000);
 assert.equal(draw(businessRows.slice(0,9)).amount,0);
 assert.equal(draw([...businessRows,{...businessRows[11],amount:-200000}]).amount,8333);
 assert.equal(draw([...businessRows,{...businessRows[11],day,amount:900000}]).amount,65000);
+
+// Per-account income and the two stages of the monthly remainder.
+const entry = (date, amount, extra = {}) => ({ acct: "C", day: date, amount, ...extra });
+const accountRows = context.flowEntries([
+  entry("2025-10-10", 80000),
+  entry("2025-11-10", 100000),
+  entry("2025-12-10", 120000),
+  entry("2025-12-10", 90000, { acct: "B" }),
+  entry("2025-12-11", 30000, { transfer: true }),
+  entry("2025-12-12", -60000, { transfer: true, kind: "Dauerauftrag" }),
+  entry("2025-12-13", -20000, { kind: "Dauerauftrag" }),
+  entry("2025-12-14", -10000, { transfer: true }),
+  entry("2025-12-15", -5000, { inferredOrder: true }),
+  entry("2025-12-15", -40000),
+  entry("2026-01-01", 1000000),
+  entry("2026-01-04", 500000),
+], day);
+const report = (length, inferred = true) =>
+  context.accountMonths(accountRows, "C", day, length, inferred);
+const december = report(2).at(-2);
+assert.equal(december.income, 120000);
+assert.equal(december.left, 35000);
+assert.equal(december.spent, 40000);
+assert.equal(december.net, 15000);
+assert.equal(report(2, false).at(-2).left, 40000);
+assert.equal(report(2, false).at(-2).net, 15000);
+assert.equal(report(2).at(-1).income, 1000000);
+const short = context.incomeEstimate(report(2));
+assert.equal(short.mean, 110000);
+assert.equal(short.slope, 20000);
+assert.equal(short.forecast[0].income, 140000);
+assert.equal(short.forecast[5].time, "2026-06");
+assert.equal(report(60)[0].time, "2021-01");
+assert.equal(context.incomeEstimate(report(60)).mean, 100000);
+const gap = context.accountMonths([
+  entry("2025-10-01", 30000), entry("2025-12-01", -1),
+], "C", day, 3, true);
+assert.equal(context.incomeEstimate(gap).slope, -15000);
+assert.equal(context.incomeEstimate(gap).forecast[0].income, 0);
+assert.equal(context.incomeEstimate(gap.slice(1)), null);
